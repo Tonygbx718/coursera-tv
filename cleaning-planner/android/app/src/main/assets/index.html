@@ -136,6 +136,7 @@ dialog{border:0;padding:0;background:var(--card);color:var(--ink);width:100%;max
 dialog::backdrop{background:rgba(20,18,12,.4)}
 @media(min-width:600px){dialog{width:min(480px,calc(100% - 48px));margin:auto;border-radius:28px}}
 .sh{padding:8px 22px 24px;display:flex;flex-direction:column;gap:14px;overflow-y:auto;max-height:90vh}
+.sh>*{flex-shrink:0}
 .grab{width:40px;height:4px;border-radius:4px;background:var(--line);margin:4px auto 0}
 .sh h3{margin:0;font-size:24px;font-weight:750}
 .sh label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:650;color:var(--mute)}
@@ -164,7 +165,53 @@ dialog::backdrop{background:rgba(20,18,12,.4)}
 #toast span{flex:1;font-size:15px;font-weight:550}
 #toast button{min-height:44px;padding:0 14px;color:var(--acc);font-weight:750}
 @media(min-width:840px){#toast{bottom:24px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* guides */
+.gv{background:var(--soft);border-radius:22px;padding:6px 8px;overflow:hidden}
+.gv svg{width:100%;height:auto;display:block;max-height:260px}
+.gv .o{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.gv .w{fill:var(--card);stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round}
+.gv .s{fill:var(--bg)}
+.gv .a{fill:color-mix(in srgb,var(--c) 45%,var(--card));stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.gv .c{fill:var(--c)}
+.gv .m{fill:var(--mute)}
+.gv .t{fill:none;stroke:var(--c);stroke-linecap:round;stroke-linejoin:round}
+@keyframes gx{0%,100%{transform:translateX(calc(var(--dx) * -1))}50%{transform:translateX(var(--dx))}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes rise{0%{transform:translateY(0);opacity:0}20%{opacity:.9}100%{transform:translateY(-46px);opacity:0}}
+@keyframes vanish{0%,15%{opacity:1}55%,85%{opacity:0}100%{opacity:1}}
+@keyframes puff{0%{transform:scale(.2);opacity:0}30%{opacity:.8}100%{transform:scale(1.4);opacity:0}}
+@keyframes drop{0%{transform:translateY(-70px);opacity:0}25%{opacity:1}55%,90%{transform:translateY(0);opacity:1}100%{transform:translateY(0);opacity:0}}
+@keyframes fall{0%{transform:translateY(-8px);opacity:0}20%{opacity:1}100%{transform:translateY(26px);opacity:0}}
+@keyframes lift{0%,20%{transform:translateY(0);opacity:1}40%,55%{transform:translateY(-40px);opacity:0}75%,100%{transform:translateY(0);opacity:1}}
+@keyframes out{0%,15%{transform:translateX(0);opacity:1}45%,100%{transform:translateX(170px);opacity:0}}
+@keyframes in{0%,50%{transform:translateX(170px);opacity:0}85%,100%{transform:translateX(0);opacity:1}}
+@keyframes draw{0%{stroke-dashoffset:var(--len)}70%,100%{stroke-dashoffset:0}}
+@keyframes dash{to{stroke-dashoffset:-24}}
+@keyframes reveal{0%{transform:scaleX(0)}85%,100%{transform:scaleX(1)}}
+@keyframes travel{0%{transform:translateX(0)}85%,100%{transform:translateX(var(--dx))}}
+@keyframes pile{0%{transform:translate(0,0);opacity:0}8%,15%{transform:translate(0,0);opacity:1}75%{transform:translate(var(--tx),var(--ty));opacity:1}100%{transform:translate(var(--tx),var(--ty));opacity:0}}
+@keyframes zwipe{0%{transform:translate(-36px,-46px)}20%{transform:translate(36px,-46px)}40%{transform:translate(-36px,0)}60%{transform:translate(36px,0)}80%{transform:translate(-36px,46px)}100%{transform:translate(36px,46px)}}
+@keyframes loop4{0%,100%{transform:translate(-38px,0)}25%{transform:translate(0,9px)}50%{transform:translate(38px,0)}75%{transform:translate(0,-9px)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@keyframes snip{0%,100%{transform:rotate(0)}50%{transform:rotate(var(--r))}}
+.ihead{display:flex;align-items:center;gap:14px}
+.ihead .tile{width:52px;height:52px;border-radius:16px}.ihead .tile svg{width:26px;height:26px}
+.ihead h3{font-size:22px}
+.ihead .mt{font-size:14px}
+.sh h4{margin:4px 0 -4px;font-size:15px;font-weight:750}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{background:var(--bg);border-radius:99px;padding:6px 12px;font-size:14px;font-weight:550}
+.steps{margin:0;padding:0;list-style:none;counter-reset:s;display:flex;flex-direction:column;gap:10px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;font-size:15px;line-height:1.45;user-select:text}
+.steps li::before{content:counter(s);width:28px;height:28px;border-radius:50%;background:var(--deep);color:var(--deepInk);display:grid;place-items:center;font-size:13px;font-weight:750}
+.tip{background:color-mix(in srgb,var(--acc) 16%,var(--card));border-radius:16px;padding:12px 14px;font-size:14px;line-height:1.45}
+.tip b{display:block;font-size:13px;margin-bottom:2px}
+.glist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.glist button{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:16px;padding:10px;text-align:left;font-weight:650;font-size:14px;line-height:1.25;min-height:60px}
+.gbar{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:18px;padding:12px 14px;width:100%;text-align:left;margin-bottom:18px}
+.gbar .tx{flex:1}.gbar b{display:block;font-weight:700}.gbar small{color:var(--mute);font-size:13px}
+.gtag{display:inline-flex;align-items:center;gap:4px;color:var(--acc);font-weight:650}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.gv *{animation-play-state:paused!important}}
 </style>
 </head>
 <body>
@@ -233,13 +280,17 @@ dialog::backdrop{background:rgba(20,18,12,.4)}
   <button class="btn ghost wide" id="impBtn">Restore</button>
 </div></dialog>
 
+<dialog id="dInfo"><div class="sh" id="infoBody"></div></dialog>
+<dialog id="dGuides"><div class="sh"><div class="grab"></div><h3>How-to guides</h3><p class="hint">Short animated guides for each kind of chore.</p><div class="glist" id="gList"></div></div></dialog>
+
 <div id="toast" role="status"><span id="toastT"></span><button id="toastU">Undo</button></div>
 
+<script src="guides.js"></script>
 <script>
 {
 const CATS=[{id:'rooms',name:'Rooms'},{id:'floors',name:'Floors'},{id:'laundry',name:'Linens'},{id:'systems',name:'Home systems'},{id:'yard',name:'Yard'}];
 const THEMES=[{id:'linen',name:'Linen',sw:'#262623',bg:'#f2efe9'},{id:'sage',name:'Sage',sw:'#2f4b3d',bg:'#f1ece0'},{id:'lavender',name:'Lavender',sw:'#5c67ad',bg:'#e3e6f6'},{id:'blush',name:'Blush',sw:'#b2557f',bg:'#f7eef0'}];
-const STARTER=[['Kitchen','rooms',1,'week'],['Bedrooms','rooms',1,'week'],['Bathrooms','rooms',1,'week'],['Dishes','rooms',1,'day'],
+const STARTER=[['Kitchen','rooms',1,'week'],['Bedrooms','rooms',1,'week'],['Bathrooms','rooms',1,'week'],['Dishes','rooms',1,'day'],['Clean mirrors','rooms',1,'week'],
   ['Vacuum','floors',1,'week'],['Sweep','floors',1,'week'],['Mop','floors',2,'week'],['Dust','floors',2,'week'],
   ['Change sheets','laundry',2,'week'],['Change curtains','laundry',6,'month'],
   ['Change air filters','systems',3,'month'],['Clean dryer vent','systems',12,'month'],['HVAC maintenance','systems',6,'month'],
@@ -265,6 +316,11 @@ const cv=c=>`--c:var(--c-${cid(c)})`;
 const ic=id=>`<svg><use href="#i-${id}"/></svg>`;
 const tile=c=>`<span class="tile" style="${cv(c)}"><svg><use href="#c-${cid(c)}"/></svg></span>`;
 
+const GCAT={mop:'floors',sweep:'floors',vacuum:'floors',dust:'floors',mirror:'rooms',dishes:'rooms',kitchen:'rooms',bathroom:'rooms',bedroom:'rooms',sheets:'laundry',curtains:'laundry',filter:'systems',dryer:'systems',hvac:'systems',mow:'yard',rake:'yard',edge:'yard',bushes:'yard'};
+const GS=window.GUIDES||{},gFor=t=>(window.guideFor?window.guideFor(t):'');
+function guideHTML(k,cat){const g=GS[k];if(!g)return'';
+  return `<div class="gv" style="${cv(cat)}">${g.svg}</div><h4>You\u2019ll need</h4><div class="chips">${g.supplies.map(x=>`<span>${esc(x)}</span>`).join('')}</div>
+  <h4>Steps</h4><ol class="steps">${g.steps.map(x=>`<li><span>${esc(x)}</span></li>`).join('')}</ol><div class="tip"><b>Tip</b>${esc(g.tip)}</div>`}
 let tasks={},log={},set={on:true,time:'08:00',theme:'linen'},tab='home',sel=tod(),view=new Date(),editId=null,hFilter='',undoFn=null;
 view.setDate(1);
 try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j){tasks=j.tasks||{};log=j.log||{}}}catch(e){}
@@ -319,7 +375,7 @@ function item({t,kind},s){const d=doneOn(t.id,s);
   const lab={sched:'Planned',due:'Due',over:'',done:''}[kind];
   const m=kind==='over'?metaFor(t):d?'Done':lab;
   return `<div class="it${d?' done':''}" style="${cv(t.cat)}"><button class="ck" data-tg="${esc(t.id)}" data-d="${s}" aria-label="${d?'Untick':'Mark done'}: ${esc(t.name)}"><i>${ic('ok')}</i></button>
-  <button class="cardrow" data-edit="${esc(t.id)}">${tile(t.cat)}<span class="tx"><span class="nm">${esc(t.name)}</span><span class="mt">${m?`<span>${m}</span>`:''}<span>${every(t)}</span></span></span>${kind==='sched'?`<span class="x" role="button" data-unsch="${esc(t.id)}" aria-label="Remove from this day">${ic('x')}</span>`:''}</button></div>`}
+  <button class="cardrow" data-open="${esc(t.id)}">${tile(t.cat)}<span class="tx"><span class="nm">${esc(t.name)}</span><span class="mt">${m?`<span>${m}</span>`:''}<span>${every(t)}</span>${gFor(t)?'<span class="gtag">How-to</span>':''}</span></span>${kind==='sched'?`<span class="x" role="button" data-unsch="${esc(t.id)}" aria-label="Remove from this day">${ic('x')}</span>`:''}</button></div>`}
 function seedEmpty(msg){return `<div class="empty">${msg}<br><button class="btn" data-seed>Add starter chores</button></div>`}
 function greet(){const h=new Date().getHours();return h<12?'Good morning':h<18?'Good afternoon':'Good evening'}
 function header(title,sub,script){return `<div class="hd"><div class="t"><small>${sub}</small><h1>${title}</h1>${script?`<span class="script">${script}</span>`:''}</div><button class="round" data-settings aria-label="Settings">${ic('gear')}</button></div>`}
@@ -341,7 +397,7 @@ function rHome(){const T=tod(),all=sorted();
   h+=`<div class="cols"><div><div class="sh2"><h2 class="script">${dl}</h2><small>${its.filter(x=>!doneOn(x.t.id,sel)).length} to do</small></div>`;
   h+=its.length?`<div class="tl">${its.map(x=>item(x,sel)).join('')}</div>`:`<div class="empty">Nothing planned${sel===T?' today':''}. Tap + to schedule a chore.</div>`;
   const up=all.map(t=>({t,i:info(t)})).filter(x=>x.i.diff>0&&x.i.diff<=7).sort((a,b)=>a.i.diff-b.i.diff);
-  h+=`</div><div><div class="sh2"><h2 class="plain">Coming up</h2><small>next 7 days</small></div>${up.length?up.map(({t})=>`<div class="it" style="${cv(t.cat)}"><button class="cardrow" data-edit="${esc(t.id)}">${tile(t.cat)}<span class="tx"><span class="nm">${esc(t.name)}</span><span class="mt"><span>${metaFor(t)}</span><span>${every(t)}</span></span></span><span class="chev">${ic('r')}</span></button></div>`).join(''):'<div class="empty">Nothing else due this week.</div>'}</div></div>`;
+  h+=`</div><div><div class="sh2"><h2 class="plain">Coming up</h2><small>next 7 days</small></div>${up.length?up.map(({t})=>`<div class="it" style="${cv(t.cat)}"><button class="cardrow" data-open="${esc(t.id)}">${tile(t.cat)}<span class="tx"><span class="nm">${esc(t.name)}</span><span class="mt"><span>${metaFor(t)}</span><span>${every(t)}</span></span></span><span class="chev">${ic('r')}</span></button></div>`).join(''):'<div class="empty">Nothing else due this week.</div>'}</div></div>`;
   $('#v-home').innerHTML=h}
 
 function rCal(){const y=view.getFullYear(),m=view.getMonth(),T=tod();
@@ -360,8 +416,9 @@ function rCal(){const y=view.getFullYear(),m=view.getMonth(),T=tod();
 
 function rChores(){const all=sorted();let h=header('Chores',`${all.length} on your list`,'');
   if(!all.length){$('#v-chores').innerHTML=h+seedEmpty('No chores yet.');return}
+  h+=`<button class="gbar" data-guides>${tile('rooms').replace('#c-rooms','#i-list')}<span class="tx"><b>How-to guides</b><small>Animated step-by-step help for each chore</small></span><span class="chev">${ic('r')}</span></button>`;
   h+=`<div class="chores">${CATS.map(c=>{const ts=all.filter(t=>t.cat===c.id);return ts.length?`<section><div class="sh2"><h2 class="plain">${c.name}</h2><small>${ts.length}</small></div>${ts.map(t=>{const i=info(t);
-    return `<div class="it" style="${cv(t.cat)}"><button class="cardrow" data-edit="${esc(t.id)}">${tile(t.cat)}<span class="tx"><span class="nm">${esc(t.name)}</span><span class="mt"><span>${metaFor(t)}</span><span>${every(t)}</span>${i.last?`<span>last ${fD(i.last)}</span>`:''}</span></span><span class="chev">${ic('r')}</span></button></div>`}).join('')}</section>`:''}).join('')}</div>`;
+    return `<div class="it" style="${cv(t.cat)}"><button class="cardrow" data-open="${esc(t.id)}">${tile(t.cat)}<span class="tx"><span class="nm">${esc(t.name)}</span><span class="mt"><span>${metaFor(t)}</span><span>${every(t)}</span>${i.last?`<span>last ${fD(i.last)}</span>`:''}</span></span><span class="chev">${ic('r')}</span></button></div>`}).join('')}</section>`:''}).join('')}</div>`;
   $('#v-chores').innerHTML=h}
 
 function rHist(){let h=header('History','Everything you’ve done','');
@@ -394,6 +451,15 @@ function openSched(){const all=sorted();if(!all.length){toast('Add some chores f
 function openSettings(){$('#rOn').checked=!!set.on;$('#rTime').value=set.time;$('#impTx').value='';
   $('#themes').innerHTML=THEMES.map(t=>`<button type="button" data-theme="${t.id}" class="${set.theme===t.id?'on':''}"><i style="background:linear-gradient(135deg,${t.bg} 50%,${t.sw} 50%);box-shadow:0 0 0 1px rgba(0,0,0,.08)"></i>${t.name}</button>`).join('');
   $('#dSet').showModal()}
+function openInfo(id){const t=tasks[id];if(!t)return;const i=info(t),k=gFor(t),d=doneOn(t.id,tod());
+  $('#infoBody').innerHTML=`<div class="grab"></div><div class="ihead">${tile(t.cat)}<div><h3>${esc(t.name)}</h3><div class="mt"><span>${every(t)}</span><span>${i.last?'Last done '+fD(i.last):'Not done yet'}</span>${i.next?`<span>${i.st==='over'?'<span class="bad">Overdue</span>':'Next '+fD(i.next)}</span>`:''}</div></div></div>
+   ${k?guideHTML(k,t.cat):'<p class="hint">No how-to guide for this chore yet.</p>'}
+   <div class="acts"><button class="btn ghost" data-editx="${esc(t.id)}">Edit</button><button class="btn" data-donex="${esc(t.id)}">${d?'Done today \u2713':'Mark done today'}</button></div>`;
+  $('#infoBody').scrollTop=0;if(!$('#dInfo').open)$('#dInfo').showModal()}
+function openGuide(k){const g=GS[k];if(!g)return;const c=GCAT[k]||'rooms';
+  $('#infoBody').innerHTML=`<div class="grab"></div><div class="ihead">${tile(c)}<h3>${esc(g.title)}</h3></div>${guideHTML(k,c)}`;
+  $('#infoBody').scrollTop=0;$('#dGuides').close();$('#dInfo').showModal()}
+function openGuides(){$('#gList').innerHTML=Object.keys(GS).map(k=>`<button data-guide="${k}">${tile(GCAT[k]||'rooms')}<span>${esc(GS[k].title.replace(/^How to /,'').replace(/^./,c=>c.toUpperCase()))}</span></button>`).join('');$('#dGuides').showModal()}
 function seed(){STARTER.forEach(([name,cat,n,unit])=>{const id=uid();tasks[id]={id,name,cat,n,unit,last:'',dates:[]}});save()}
 
 /* events */
@@ -401,7 +467,11 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button,[role=b
   if(D.unsch){ev.stopPropagation();const t={...tasks[D.unsch]};t.dates=(t.dates||[]).filter(x=>x!==sel);put('tasks',t.id,t);return}
   if(D.tab){tab=D.tab;$('#main').scrollTop=0;render()}
   else if(D.tg){doneOn(D.tg,D.d)?uncomplete(D.tg,D.d):complete(D.tg,D.d)}
-  else if(D.edit)openTask(D.edit)
+  else if(D.open)openInfo(D.open)
+  else if(D.editx){$('#dInfo').close();openTask(D.editx)}
+  else if(D.donex){const id=D.donex;doneOn(id,tod())?uncomplete(id,tod()):complete(id);openInfo(id)}
+  else if(D.guide)openGuide(D.guide)
+  else if('guides' in D)openGuides()
   else if(D.sel){sel=D.sel;const d=parse(sel);if(d.getMonth()!==view.getMonth()||d.getFullYear()!==view.getFullYear())view=new Date(d.getFullYear(),d.getMonth(),1);render()}
   else if(D.rm){const e=log[D.rm];put('log',D.rm,null);toast('Entry removed',()=>put('log',e.id,e))}
   else if(D.hf!==undefined){hFilter=D.hf;rHist()}
