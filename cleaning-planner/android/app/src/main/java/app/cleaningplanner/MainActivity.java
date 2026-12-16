@@ -20,12 +20,13 @@ import android.widget.FrameLayout;
 
 public class MainActivity extends Activity {
     private WebView web;
+    private FrameLayout root;
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
     @Override
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
-        FrameLayout root = new FrameLayout(this);
+        root = new FrameLayout(this);
         web = new WebView(this);
         web.setBackgroundColor(getColor(R.color.bg));
         root.addView(web);
@@ -92,6 +93,26 @@ public class MainActivity extends Activity {
         public void setReminders(String json) {
             getSharedPreferences(ReminderReceiver.PREFS, MODE_PRIVATE).edit().putString("data", json).apply();
             ReminderReceiver.schedule(MainActivity.this);
+        }
+
+        /** Match the system bars to the page's theme. css is a hex colour like "#f2efe9". */
+        @JavascriptInterface
+        public void setBars(String css, boolean dark) {
+            final int color;
+            try { color = android.graphics.Color.parseColor(css.trim()); } catch (Exception e) { return; }
+            runOnUiThread(() -> {
+                root.setBackgroundColor(color);
+                web.setBackgroundColor(color);
+                getWindow().setStatusBarColor(color);
+                getWindow().setNavigationBarColor(color);
+                if (Build.VERSION.SDK_INT >= 30) {
+                    int light = android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+                    getWindow().getInsetsController().setSystemBarsAppearance(dark ? 0 : light, light);
+                } else {
+                    int f = dark ? 0 : (View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+                    getWindow().getDecorView().setSystemUiVisibility(f);
+                }
+            });
         }
 
         @JavascriptInterface
