@@ -127,6 +127,7 @@ public class MainActivity extends Activity {
         if (p.endsWith(".json") || p.endsWith(".webmanifest")) return "application/json";
         if (p.endsWith(".woff2")) return "font/woff2";
         if (p.endsWith(".png")) return "image/png";
+        if (p.endsWith(".webp")) return "image/webp";
         if (p.endsWith(".svg")) return "image/svg+xml";
         return "application/octet-stream";
     }

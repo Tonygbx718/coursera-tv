@@ -299,6 +299,25 @@ details .gv{background:var(--card)}
 #fx .big{display:flex;flex-direction:column;align-items:center;gap:18px;font-size:inherit}
 #fx .big .lbl{background:var(--deep);color:var(--deepInk);border-radius:99px;padding:8px 18px;font-size:18px;font-weight:750;box-shadow:0 8px 20px rgba(0,0,0,.2);max-width:80vw;text-align:center}
 #fx .ring{border-color:var(--c)}
+.stkr.art{background:none;box-shadow:none;border-radius:0;width:52px;height:52px}
+.stkr.art img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.22));-webkit-user-drag:none;user-select:none}
+.stkr.art.xl{width:min(64vw,270px);height:min(52vw,230px)}
+.stkr.art.xl img{filter:drop-shadow(0 14px 22px rgba(0,0,0,.3))}
+.stkr.art.sm{width:38px;height:38px}
+.sgrid button{position:relative}
+.stkr.artbg{background:center/contain no-repeat;box-shadow:none;border-radius:0;filter:drop-shadow(0 2px 3px rgba(0,0,0,.22))}
+.sgrid button .stkr.artbg{max-width:none;transform:scale(1.15)}
+.stpick button .stkr.artbg{width:46px;height:46px}
+.stkr .rib{position:absolute;left:50%;bottom:-14px;transform:translateX(-50%) rotate(-3deg);background:#fff;color:#1d2340;border-radius:10px;padding:5px 14px;font-size:17px;font-weight:800;white-space:nowrap;box-shadow:0 0 0 3px var(--c),0 6px 14px rgba(0,0,0,.2);max-width:70vw;overflow:hidden;text-overflow:ellipsis}
+.stkr.xl{position:relative}
+#fx .cheer{width:min(58vw,230px);height:auto;filter:drop-shadow(0 10px 18px rgba(0,0,0,.25));animation:cheer .6s .25s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes cheer{from{transform:scale(.3) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
+#fx .bu img{width:34px;height:34px;object-fit:contain}
+.stki{height:1.15em;width:auto;vertical-align:-.22em}
+.prog .stk em .stki{height:34px;margin:0 -4px}
+.book .bonus{margin-top:18px;padding-top:16px;border-top:1px dashed var(--line)}
+.book .bonus h3{margin:0;font-size:16px;font-weight:750}.book .bonus p{margin:2px 0 10px;font-size:13px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){#fx .cheer{animation:none}}
 /* family */
 .whot{display:inline-flex;align-items:center;gap:3px;background:var(--soft);color:var(--ink);border-radius:99px;padding:0 8px 0 5px;font-weight:650;font-size:12px;line-height:20px}
 .mini .whot{padding:0 5px;margin-left:4px;vertical-align:1px}
@@ -423,7 +442,7 @@ details .gv{background:var(--card)}
   <p class="hint" id="eWarn"></p>
   <h4>Steps (subtasks)</h4><div class="subed" id="eSubs"></div>
   <div class="addrow"><input id="eSubIn" placeholder="Add a step" maxlength="60" autocomplete="off"><button type="button" class="btn ghost sm" id="eSubAdd">Add</button></div>
-  <h4>Sticker</h4><p class="hint" style="margin-top:-6px">Earned each time this chore is done. Pick one, or type your own emoji.</p>
+  <h4>Sticker</h4><p class="hint" style="margin-top:-6px">Earned each time this chore is done. Pick a picture or emoji, or type your own.</p>
   <div class="stpick" id="eStk" role="group" aria-label="Sticker"></div>
   <div class="addrow"><input id="eStkIn" placeholder="Or type an emoji" maxlength="8" autocomplete="off" aria-label="Your own sticker emoji"><button type="button" class="btn ghost sm" id="eStkUse">Use</button></div>
   <label>Helpful hint<textarea id="eHint" maxlength="300" placeholder="A tip for doing it well"></textarea></label>
@@ -526,9 +545,17 @@ function seasonLabel(m){if(!m||!m.length||m.length>=12)return'';const S=[...new 
   return S.map(x=>MS[x-1]).join(', ')}
 const STK=['⭐','😊','➕','🌟','✨','💖','🎉','🌈','🫧','🌼','👏','🏅','🍀','🦄','💎','🧽','🥳','💐','🌻','🍓'];
 /* every chore earns its own sticker: the catalog's, a keyword match for chores people create, or one they pick */
-const STKD={kitchen:'🍳',bathroom:'🛁',bedroom:'🛌',dishes:'🍽️',mirror:'🪞',trash:'🗑️',fridge:'🧊',windows:'🪟',vacuum:'🌀',sweep:'🧹',mop:'🪣',dust:'🪶',baseboards:'🧽',sheets:'🛏️',curtains:'🎐',filter:'🌬️',dryer:'👕',hvac:'❄️',mow:'🌱',rake:'🍂',edge:'✂️',bushes:'🌳',gutters:'🏠',snow:'☃️',faucets:'🚰',grill:'🍔',garden:'🌻'};
-const STKW=[[/laund|wash clothes|fold/,'🧺'],[/trash|garbage|bin|recycl/,'🗑️'],[/plant|water/,'🪴'],[/dog|puppy/,'🐶'],[/cat\b|litter/,'🐱'],[/fish|aquarium|tank/,'🐠'],[/car\b|car |vehicle/,'🚗'],[/toy/,'🧸'],[/homework|book|read/,'📚'],[/fridge|freezer/,'🧊'],[/window/,'🪟'],[/grill|bbq/,'🍔'],[/garden|weed/,'🌻'],[/snow|ice/,'☃️'],[/pool/,'🏊'],[/bed\b|make.*bed/,'🛏️'],[/cook|meal|dinner/,'🍲'],[/shop|grocer/,'🛒'],[/mail/,'📬'],[/sink|tub|bath|shower|toilet/,'🛁'],[/floor/,'🧽']];
-const STKG={mop:'🪣',sweep:'🧹',vacuum:'🌀',dust:'🪶',mirror:'🪞',dishes:'🍽️',kitchen:'🍳',bathroom:'🛁',bedroom:'🛌',sheets:'🛏️',curtains:'🎐',filter:'🌬️',dryer:'👕',hvac:'❄️',mow:'🌱',rake:'🍂',edge:'✂️',bushes:'🌳'};
+/* picture stickers live in stickers/<name>.webp and are stored as "art:<name>" */
+const ARTC=['dishes','sweep','mop','bathroom','bathtub','mirror'];
+const KIDS=['astronaut','rocket','planet','alien','robot','puppy','pilot','earth','moon','mars','galaxy','comet','star','happy-star','crown','castle','princess','unicorn-hug','unicorn','dragon','heart'];
+const CHEERS=['cheer-good','cheer-great','cheer-did'];
+const isArt=s=>typeof s==='string'&&s.startsWith('art:');
+const artSrc=s=>'stickers/'+encodeURIComponent(String(s).replace(/^art:/,''))+'.webp';
+const stkT=s=>isArt(s)?'':(s||'');
+const stkI=s=>isArt(s)?`<img class="stki" src="${artSrc(s)}" alt="">`:esc(s||'');
+const STKD={kitchen:'🍳',bathroom:'art:bathroom',bedroom:'🛌',dishes:'art:dishes',mirror:'art:mirror',trash:'🗑️',fridge:'🧊',windows:'🪟',vacuum:'🌀',sweep:'art:sweep',mop:'art:mop',dust:'🪶',baseboards:'🧽',sheets:'🛏️',curtains:'🎐',filter:'🌬️',dryer:'👕',hvac:'❄️',mow:'🌱',rake:'🍂',edge:'✂️',bushes:'🌳',gutters:'🏠',snow:'☃️',faucets:'🚰',grill:'🍔',garden:'🌻'};
+const STKW=[[/dish/,'art:dishes'],[/mirror/,'art:mirror'],[/\bmop/,'art:mop'],[/sweep/,'art:sweep'],[/tub/,'art:bathtub'],[/bathroom/,'art:bathroom'],[/laund|wash clothes|fold/,'🧺'],[/trash|garbage|bin|recycl/,'🗑️'],[/plant|water/,'🪴'],[/dog|puppy/,'🐶'],[/cat\b|litter/,'🐱'],[/fish|aquarium|tank/,'🐠'],[/car\b|car |vehicle/,'🚗'],[/toy/,'🧸'],[/homework|book|read/,'📚'],[/fridge|freezer/,'🧊'],[/window/,'🪟'],[/grill|bbq/,'🍔'],[/garden|weed/,'🌻'],[/snow|ice/,'☃️'],[/pool/,'🏊'],[/bed\b|make.*bed/,'🛏️'],[/cook|meal|dinner/,'🍲'],[/shop|grocer/,'🛒'],[/mail/,'📬'],[/sink|tub|bath|shower|toilet/,'🛁'],[/floor/,'🧽']];
+const STKG={mop:'art:mop',sweep:'art:sweep',vacuum:'🌀',dust:'🪶',mirror:'art:mirror',dishes:'art:dishes',kitchen:'🍳',bathroom:'art:bathroom',bedroom:'🛌',sheets:'🛏️',curtains:'🎐',filter:'🌬️',dryer:'👕',hvac:'❄️',mow:'🌱',rake:'🍂',edge:'✂️',bushes:'🌳'};
 const STKPAL=['🍳','🍽️','🛁','🚽','🪞','🛌','🛏️','🧸','🧹','🪣','🌀','🪶','🧽','🧴','🧺','👕','🎐','🪟','🌬️','❄️','🔥','🗑️','🧊','🪴','🌱','🍂','🌳','✂️','🌻','☃️','🚰','🍔','🐶','🐱','🐠','🚗','📚','🛒','📬','⭐']
 const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const LS='cleaning-planner-v1',LSS='cleaning-planner-settings';
@@ -621,13 +648,23 @@ function rangeMap(from,to){const m={};for(const t of mineT())for(const it of ser
 /* ---------- actions ---------- */
 function stkOf(t){if(t.stk)return t.stk;if(t.ck&&STKD[t.ck])return STKD[t.ck];const n=String(t.name||'').toLowerCase();for(const [re,e] of STKW)if(re.test(n))return e;const g=window.guideFor?window.guideFor(t):'';return STKG[g]||'⭐'}
 const stkCat=e=>cid((tasks[e.task]&&tasks[e.task].cat)||'other');
-const badge=(e,cat,cls)=>`<span class="stkr${cls?' '+cls:''}" style="${cv(cat)}"><i>${esc(e)}</i></span>`;
+const badge=(e,cat,cls,name)=>isArt(e)&&cls==='g'?`<span class="stkr artbg" style="background-image:url('${artSrc(e)}')"></span>`:isArt(e)?`<span class="stkr art${cls?' '+cls:''}"><img src="${artSrc(e)}" alt="" draggable="false"></span>`
+  :`<span class="stkr${cls?' '+cls:''}" style="${cv(cat)}"><i>${esc(e)}</i>${name?`<b class="rib">${esc(name)}</b>`:''}</span>`;
+/* achievement stickers: finish every chore due today (per person) and one character sticker joins the book, once a day */
+const bonusKey=(day,who)=>'★'+day+'|'+(who||'');
+const bonuses=()=>Object.entries(prog).filter(([k,v])=>k[0]==='★'&&v&&v.art).map(([k,v])=>({k,day:k.slice(1,11),who:k.slice(12),...v}));
+function dayLeft(who){const T=tod();let n=0;for(const t of sorted()){if((t.who||'')!==who)continue;const o=overdue(t);if(o&&!doneE(o))n++;for(const x of series(t,T,T))if(!doneE(x)&&!(o&&o.occ===x.occ))n++}return n}
+function maybeBonus(who){const T=tod(),k=bonusKey(T,who);if(prog[k]||dayLeft(who))return null;
+  const have=new Set(bonuses().filter(b=>b.who===who&&b.day.slice(0,7)===T.slice(0,7)).map(b=>b.art)),pool=KIDS.filter(a=>!have.has(a));
+  const art=(pool.length?pool:KIDS)[Math.floor(Math.random()*(pool.length||KIDS.length))];prog[k]={art,at:new Date().toISOString()};return k}
 function complete(it){const now=new Date(),stk=stkOf(it.t);
   const e={id:uid(),task:it.t.id,name:it.t.name,at:now.toISOString(),day:ymd(now),occ:it.occ,date:it.date,stk,who:it.t.who||''},pp=pOf(it.t);
-  log[e.id]=e;save();celebrate(stk,it.t.cat,pp?`${pp.name} finished ${it.t.name}!`:`${it.t.name} done!`);try{B&&B.tap()}catch(x){}
-  toast(pp?`${stk} Nice work, ${pp.name}! ${it.t.name} done`:`${stk} ${it.t.name} done at ${timeStr(e.at)}`,()=>{delete log[e.id];save()})}
+  log[e.id]=e;index();const bk=maybeBonus(it.t.who&&people[it.t.who]?it.t.who:'');save();
+  celebrate(stk,it.t.cat,pp?`${pp.name} finished ${it.t.name}!`:'',it.t.name);try{B&&B.tap()}catch(x){}
+  if(bk)setTimeout(()=>celebrate('art:'+prog[bk].art,'',pp?`${pp.name} finished every chore today! Achievement unlocked`:'Every chore done today! Achievement unlocked','',CHEERS[2]),2500);
+  const st=stkT(stk);toast(pp?`${st} Nice work, ${pp.name}! ${it.t.name} done`.trim():`${st} ${it.t.name} done at ${timeStr(e.at)}`.trim(),()=>{delete log[e.id];if(bk)delete prog[bk];save()})}
 function uncomplete(it){const hits=Object.values(log).filter(e=>e.task===it.t.id&&(e.occ===it.occ||(!e.occ&&(e.date||e.day)===it.date)));
-  hits.forEach(e=>delete log[e.id]);save();if(hits.length)toast(`${it.t.name} unticked`,()=>{hits.forEach(e=>log[e.id]=e);save()})}
+  hits.forEach(e=>delete log[e.id]);{const bk=bonusKey(tod(),it.t.who&&people[it.t.who]?it.t.who:'');if(prog[bk]&&hits.some(e=>e.day===tod()))delete prog[bk]}save();if(hits.length)toast(`${it.t.name} unticked`,()=>{hits.forEach(e=>log[e.id]=e);save()})}
 const toggle=it=>doneE(it)?uncomplete(it):complete(it);
 function subOn(it,sid){return !!doneE(it)||(prog[it.t.id+'|'+it.occ]||[]).includes(sid)}
 function toggleSub(it,sid){const k=it.t.id+'|'+it.occ,a=new Set(prog[k]||[]);const was=subOn(it,sid);
@@ -638,10 +675,10 @@ function toast(m,u){undoFn=u;$('#toastU').style.display=u?'':'none';$('#toastT')
 
 /* ---------- celebration ---------- */
 const still=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
-function celebrate(stk,cat,label){const fx=$('#fx');
-  fx.innerHTML=`<div class="ring" style="${cv(cat||'other')}"></div>`+Array.from({length:12},(_,i)=>`<span class="bu" style="--a:${i*30}deg;--d:-${130+Math.random()*80}px;animation-delay:${Math.random()*.08}s;font-size:${i%2?22:32}px">${i%3===2?'✨':esc(stk)}</span>`).join('')
-    +`<div class="big">${badge(stk,cat||'other','xl')}${label?`<b class="lbl">${esc(label)}</b>`:''}</div>`;
-  fx.classList.remove('on');void fx.offsetWidth;fx.classList.add('on');clearTimeout(celebrate.t);celebrate.t=setTimeout(()=>fx.classList.remove('on'),2300);
+function celebrate(stk,cat,label,name,cheer){const fx=$('#fx'),art=isArt(stk);cheer=cheer||CHEERS[Math.floor(Math.random()*CHEERS.length)];
+  fx.innerHTML=`<div class="ring" style="${cv(cat||'other')}"></div>`+Array.from({length:12},(_,i)=>`<span class="bu" style="--a:${i*30}deg;--d:-${130+Math.random()*80}px;animation-delay:${Math.random()*.08}s;font-size:${i%2?22:32}px">${i%3===2?'✨':i%3===1?'⭐':art?`<img src="${artSrc(stk)}" alt="">`:esc(stk)}</span>`).join('')
+    +`<div class="big">${badge(stk,cat||'other','xl',art?'':name)}<img class="cheer" src="${artSrc(cheer)}" alt="">${label?`<b class="lbl">${esc(label)}</b>`:''}</div>`;
+  fx.classList.remove('on');void fx.offsetWidth;fx.classList.add('on');clearTimeout(celebrate.t);celebrate.t=setTimeout(()=>fx.classList.remove('on'),2400);
   if(!still())confetti()}
 function confetti(){const cv=$('#cf'),dpr=window.devicePixelRatio||1,W=innerWidth,H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cv.style.display='block';
   const x=cv.getContext('2d');x.scale(dpr,dpr);const cs=getComputedStyle(document.documentElement);
@@ -689,7 +726,7 @@ function calIcs(){const txt=icsText();if(B&&B.shareFile){B.shareFile('cleaning-p
 
 /* ---------- pieces ---------- */
 function status(it){const T=tod(),e=doneE(it);
-  if(e)return `Done ${e.day===T?'today':fD(e.day)} ${e.stk||''}`;
+  if(e)return `Done ${e.day===T?'today':fD(e.day)} ${stkT(e.stk)}`.trim();
   if(it.over){const n=days(it.date,T);return `<span class="bad">${n===1?'Yesterday':n+' days ago'} · overdue</span>`}
   if(it.date===T)return 'Due today';return it.date===plus(T,1)?'Tomorrow':fD(it.date,{weekday:'short',month:'short',day:'numeric'})}
 const idA=it=>`data-t="${esc(it.t.id)}" data-o="${esc(it.occ)}" data-d="${esc(it.date)}"`;
@@ -722,7 +759,7 @@ function rDay(){const T=tod();
   h+=`<div class="week">${[0,1,2,3,4,5,6].map(k=>{const s=plus(ws,k),d=parse(s);return `<button class="wd${s===sel?' sel':''}${s===T?' today':''}${(wm[s]||[]).length?' has':''}" data-sel="${s}">${d.toLocaleDateString(undefined,{weekday:'short'})}<b>${d.getDate()}</b><i></i></button>`}).join('')}</div>`;
   const tw=weekStart(T),te=plus(tw,6),doneW=Object.values(log).filter(e=>e.day>=tw&&e.day<=te&&visLog(e)).length;
   let left=0;for(let s=T;s<=te;s=plus(s,1))left+=itemsOn(s).filter(it=>!doneE(it)).length;
-  const tot=doneW+left,pct=tot?Math.round(doneW/tot*100):0,todayStk=Object.values(log).filter(e=>e.day===T&&visLog(e)).sort((a,b)=>a.at<b.at?-1:1).map(e=>e.stk).slice(-3).join('');
+  const tot=doneW+left,pct=tot?Math.round(doneW/tot*100):0,todayStk=Object.values(log).filter(e=>e.day===T&&visLog(e)).sort((a,b)=>a.at<b.at?-1:1).map(e=>stkI(e.stk)).slice(-3).join('');
   h+=`<div class="prog"><div class="k"><small>This week</small><b>${doneW} <span>/ ${tot} done</span></b><div class="bar"><i style="width:${pct}%"></i></div></div><div class="stk"><em>${todayStk||'🫧'}</em>${streak()} day streak</div></div>`;
   const its=itemsOn(sel),dl=sel===T?'Today':sel===plus(T,1)?'Tomorrow':parse(sel).toLocaleDateString(undefined,{weekday:'long'});
   h+=`<div class="cols"><div><div class="sh2"><h2 class="script">${dl}</h2><small>${its.filter(it=>!doneE(it)).length} to do</small></div>`;
@@ -763,11 +800,13 @@ function rChores(){const all=sorted();let h=header('Chores',`${all.length} on yo
     return `<div class="it" style="${cv(t.cat)}"><div class="card"><button class="cardrow" data-chore="${esc(t.id)}">${tile(t.cat)}<span class="tx"><span class="nm">${esc(t.name)}</span><span class="mt">${whoTag(t)}<span>${every(t)}</span>${seasonLabel(t.months)?`<span class="sea">${seasonLabel(t.months)}</span>`:''}<span>${n?(n.over?'<span class="bad">Overdue</span>':(inSeason(t,T)?'Next ':'Back ')+fD(n.date)):'Not scheduled'}</span>${(t.subs||[]).length?`<span>${t.subs.length} steps</span>`:''}</span></span><span class="chev">${ic('r')}</span></button></div></div>`}).join('')}</section>`:''}).join('')}</div>`;
   $('#v-chores').innerHTML=h}
 
-function rStickers(){const [y,m]=stM.split('-').map(Number),L=Object.values(log),mine=L.filter(e=>e.day.startsWith(stM)&&visLog(e)).sort((a,b)=>a.at<b.at?-1:1),T=tod();
+function rStickers(){const [y,m]=stM.split('-').map(Number),L=Object.values(log),mine=L.filter(e=>e.day.startsWith(stM)&&visLog(e)).sort((a,b)=>a.at<b.at?-1:1),T=tod(),
+    bon=bonuses().filter(b=>b.day.startsWith(stM)&&(!meP()||b.who===meP().id)).sort((a,b)=>a.k<b.k?-1:1);
   let h=header(meP()?`${esc(meP().name)}’s stickers`:'Stickers','One for every chore you finish','')+whoBar();
   h+=`<div class="book"><div class="top"><h2 class="script">${MON[m-1]}</h2><div class="nav2"><button data-stm="-1" aria-label="Previous month">${ic('l')}</button><span style="min-width:0">${y}</span><button data-stm="1" aria-label="Next month">${ic('r')}</button></div></div>
-    <div class="cnt"><b>${mine.length}</b> sticker${mine.length===1?'':'s'} earned</div>
-    <div class="sgrid">${mine.map(e=>`<button data-stk="${esc(e.id)}" aria-label="${esc(tasks[e.task]?.name||e.name)} sticker">${badge(e.stk||'⭐',stkCat(e))}</button>`).join('')}${stM===T.slice(0,7)?'<button class="slot" aria-label="Your next sticker" data-act="today"></button>':''}</div></div>`;
+    <div class="cnt"><b>${mine.length}</b> sticker${mine.length===1?'':'s'} earned${bon.length?` · <b>${bon.length}</b> achievement${bon.length===1?'':'s'}`:''}</div>
+    <div class="sgrid">${mine.map(e=>`<button data-stk="${esc(e.id)}" aria-label="${esc(tasks[e.task]?.name||e.name)} sticker">${badge(e.stk||'⭐',stkCat(e),'g')}</button>`).join('')}${stM===T.slice(0,7)?'<button class="slot" aria-label="Your next sticker" data-act="today"></button>':''}</div>
+    <div class="bonus"><h3>Achievements</h3><p>Finish every chore due in a day to unlock one surprise achievement sticker.</p>${bon.length?`<div class="sgrid">${bon.map(b=>`<button data-bon="${esc(b.k)}" aria-label="Achievement, ${esc(fD(b.day))}">${badge('art:'+b.art,'','g')}</button>`).join('')}</div>`:''}</div></div>`;
   h+=`<div class="stats"><div><b>${L.filter(e=>e.day===T&&visLog(e)).length}</b><small>today</small></div><div><b>${L.filter(e=>e.day>=weekStart(T)&&visLog(e)).length}</b><small>this week</small></div><div><b>${streak()}</b><small>day streak</small></div></div>`;
   const used=sorted().filter(t=>mine.some(e=>e.task===t.id));if(hFilter&&!used.some(t=>t.id===hFilter))hFilter='';
   h+=`<div class="sh2"><h2 class="plain">History</h2><small>${MON[m-1]}</small></div><div class="filt"><button data-hf="" class="${hFilter?'':'on'}">All</button>${used.map(t=>`<button data-hf="${esc(t.id)}" class="${hFilter===t.id?'on':''}">${esc(t.name)}</button>`).join('')}</div>`;
@@ -787,7 +826,7 @@ function openItem(tid,occ,date,keep){const t=tasks[tid];if(!t){$('#dItem').close
   const body=$('#itemBody'),top=body.scrollTop;
   body.innerHTML=`<div class="grab"></div><div class="ihead">${tile(t.cat)}<div><h3>${esc(t.name)}</h3><div class="mt">${whoTag(t)}<span>${status(it)}</span><span>${every(t)}</span>${seasonLabel(t.months)?`<span>${seasonLabel(t.months)} only</span>`:''}${moved?`<span>moved from ${fD(occ)}</span>`:''}</div></div></div>
    ${(t.subs||[]).length?`<h4>Checklist</h4><div class="card" style="background:var(--bg)">${subsHTML(it,'padding:6px 14px')}</div>`:''}
-   <div class="acts"><button class="btn${e?' ghost':''}" style="flex:1" data-act="itemdone">${e?`Done ${e.stk||''} · undo`:'Mark done'}</button></div>
+   <div class="acts"><button class="btn${e?' ghost':''}" style="flex:1" data-act="itemdone">${e?`Done ${stkI(e.stk)} · undo`:'Mark done'}</button></div>
    ${t.hint?`<div class="hintbox"><b>Helpful hint</b>${esc(t.hint)}</div>`:''}
    ${k?`<details class="how"><summary>How to do it</summary><div>${guideHTML(k,t.cat)}</div></details>`:''}
    <h4>Reschedule</h4><div class="resch"><input type="date" id="mvDate" value="${esc(date)}" aria-label="New date"><button class="btn ghost sm" data-act="move">Move</button><button class="btn ghost sm" data-act="skip">${isX?'Remove':'Skip this one'}</button></div>
@@ -808,8 +847,8 @@ function openEdit(id,draft){const t=id?tasks[id]:(draft||{name:'',cat:'rooms',n:
   $('#eDel').style.visibility=id?'visible':'hidden';drawEdit();$('#dEdit').showModal()}
 function drawEdit(){const ck=edit.ck&&CATALOG.find(c=>c.k===edit.ck),rec=edit.rec||(ck&&ck.cad),key=({day:'d',week:'w',month:'m'}[edit.unit])+edit.n;
   $('#eWho').innerHTML=[['','Anyone',''],...plist().map(p=>[p.id,p.name,p.av])].map(([k,l,a])=>`<button type="button" data-ewho="${esc(k||'none')}" class="${(edit.who||'')===k?'on':''}">${a?`<span class="av">${esc(a)}</span> `:''}${esc(l)}</button>`).join('');
-  {const def=stkOf({...edit,stk:'',name:$('#eName').value}),cur=edit.stk||def,pal=[...new Set([def,cur,...STKPAL])];
-   $('#eStk').innerHTML=pal.map(e=>`<button type="button" data-estk="${esc(e)}" class="${e===cur?'on':''}" aria-label="Sticker ${esc(e)}${e===def?' (suggested)':''}">${badge(e,edit.cat)}</button>`).join('')}
+  {const def=stkOf({...edit,stk:'',name:$('#eName').value}),cur=edit.stk||def,pal=[...new Set([def,cur,...ARTC.map(a=>'art:'+a),...KIDS.map(a=>'art:'+a),...STKPAL])];
+   $('#eStk').innerHTML=pal.map(e=>`<button type="button" data-estk="${esc(e)}" class="${e===cur?'on':''}" aria-label="Sticker ${esc(e.replace(/^art:/,''))}${e===def?' (suggested)':''}">${badge(e,edit.cat,'g')}</button>`).join('')}
   $('#eCat').innerHTML=CATS.map(c=>`<button type="button" style="${cv(c.id)}" data-ecat="${c.id}" class="${c.id===cid(edit.cat)?'on':''}">${tile(c.id)}${c.name}</button>`).join('');
   $('#eCad').innerHTML=CAD.map(([k,l])=>`<button type="button" data-ecad="${k}" class="${k===key?'on':''}${k===rec?' rec':''}">${l}</button>`).join('');
   const t={n:edit.n,unit:edit.unit,start:$('#eStart').value||tod(),months:edit.months},T=tod(),list=[],M=edit.months,all=!M.length;
@@ -841,7 +880,7 @@ function maybeRecap(){const m=tod().slice(0,7);if(set.recap===m)return;const pre
   set.recap=m;saveSet();if(!es.length)return;
   const [y,mo]=prev.split('-').map(Number);
   $('#recapBody').innerHTML=`<div class="grab"></div><h3><span class="script" style="font-size:44px">${MON[mo-1]}</span><br>You earned ${es.length} sticker${es.length===1?'':'s'}!</h3>
-   <div class="sgrid">${es.sort((a,b)=>a.at<b.at?-1:1).map(e=>`<button data-stk="${esc(e.id)}" aria-label="${esc(tasks[e.task]?.name||e.name)} sticker">${badge(e.stk||'⭐',stkCat(e))}</button>`).join('')}</div><button class="btn wide" data-close>Keep it up</button>`;
+   <div class="sgrid">${es.sort((a,b)=>a.at<b.at?-1:1).map(e=>`<button data-stk="${esc(e.id)}" aria-label="${esc(tasks[e.task]?.name||e.name)} sticker">${badge(e.stk||'⭐',stkCat(e),'g')}</button>`).join('')}</div><button class="btn wide" data-close>Keep it up</button>`;
   setTimeout(()=>{$('#dRecap').showModal();celebrate('🏆','systems',`${es.length} stickers in ${MON[mo-1]}!`)},400)}
 
 /* ---------- welcome tour ---------- */
@@ -854,8 +893,8 @@ function tourSlides(){const okI=`<i>${ic('ok')}</i>`,row=(n,c,meta,sub,done)=>`<
    a:`<div class="crow" style="${cv('systems')}"><span class="ck on">${okI}</span><span class="tx">Change air filters</span><span class="pills"><span>Every 3 months ★</span></span></div><div class="crow" style="${cv('rooms')}"><span class="ck on">${okI}</span><span class="tx">Bathrooms</span><span class="pills"><span>Weekly ★</span></span></div><div class="crow" style="${cv('yard')}"><span class="ck">${okI}</span><span class="tx">Mowing</span><span class="pills"><span>Weekly ★</span></span></div>`},
   {t:'2. Check things off today',d:'The <b>Today</b> tab is your checklist. Tap the circle when a chore is done; the date and time are saved for you. If you share chores with family, tap your name at the top to see just yours. Chores with steps show a counter like <b>2/8</b>. Open it to tick each step, and the chore completes when every step is done.',
    a:`<div class="tl" style="padding-left:40px"><div class="it done" style="${cv('rooms')}"><span class="ck" style="left:-44px;top:8px"><i style="background:var(--c)">${ic('ok')}</i></span>${row('Kitchen','rooms','Done today ⭐','')}</div><div class="it" style="${cv('rooms')}"><span class="ck" style="left:-44px;top:8px">${okI}</span>${row('Bathrooms','rooms','Due today','2/8')}</div></div>`},
-  {t:'3. Earn stickers',d:'Every chore has its own sticker: 🍽️ for dishes, 🌱 for mowing, 🍂 for raking. Finish a chore and its sticker pops onto the screen with confetti. Open the <b>Stickers</b> tab (the star) to see this month’s sticker book and your full history.',
-   a:`<div class="big"><span class="wob">${badge('🌱','yard','xl')}</span></div><div class="sgrid" style="grid-template-columns:repeat(6,minmax(0,1fr))">${[['🍽️','rooms'],['🛁','rooms'],['🧹','floors'],['🛏️','laundry'],['🌬️','systems'],['🍂','yard']].map(([e,c])=>`<button tabindex="-1" style="background:var(--card)">${badge(e,c)}</button>`).join('')}</div>`},
+  {t:'3. Earn stickers',d:'Every chore has its own sticker: 🍽️ for dishes, 🌱 for mowing, 🍂 for raking. Finish a chore and its sticker pops onto the screen with confetti. Finish every chore for the day to unlock an achievement sticker. Open the <b>Stickers</b> tab (the star) to see this month’s sticker book and your full history.',
+   a:`<div class="big"><span class="wob">${badge('art:dishes','','xl')}</span></div><div class="sgrid" style="grid-template-columns:repeat(6,minmax(0,1fr))">${[['art:sweep',''],['art:mop',''],['art:mirror',''],['🌱','yard'],['🍂','yard'],['art:rocket','']].map(([e,c])=>`<button tabindex="-1">${badge(e,c,'g')}</button>`).join('')}</div>`},
   {t:'4. See the week or month',d:'The <b>calendar</b> tab switches between <b>Week</b> and <b>Month</b>. Tap any chore to open it: there you can <b>move</b> one date, <b>skip</b> it, or choose <b>Change the whole schedule</b>.',
    a:`<div class="pills"><span>Week</span><span class="on">Month</span></div><div class="grid7">${Array.from({length:14},(_,i)=>`<span class="dy${i===8?' sel':''}${[1,3,4,8,10,12].includes(i)?' has':''}"><span>${i+10}</span><u>${[1,4,8,12].includes(i)?`<i style="${cv('rooms')}"></i><i style="${cv('yard')}"></i>`:''}</u></span>`).join('')}</div><div class="pills"><span>Move</span><span>Skip this one</span></div>`},
   {t:'5. Get help with any chore',d:'Each chore has a <b>helpful hint</b>, and many have an animated <b>How to do it</b> guide with the supplies you need. Find all the guides on the <b>Chores</b> tab.',
@@ -906,7 +945,8 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
   else if(D.wk){wk=plus(wk,+D.wk);rPlan()}
   else if(D.mo){view.setMonth(view.getMonth()+(+D.mo));rPlan()}
   else if(D.stm){stM=monthAdd(stM+'-01',+D.stm).slice(0,7);rStickers()}
-  else if(D.stk){const e=log[D.stk];if(e)toast(`${e.stk} ${tasks[e.task]?.name||e.name} · ${fD(e.day,{weekday:'short',month:'short',day:'numeric'})}, ${timeStr(e.at)}`,null)}
+  else if(D.bon){const b=bonuses().find(x=>x.k===D.bon);if(b)celebrate('art:'+b.art,'',`Achievement · ${fD(b.day,{weekday:'short',month:'short',day:'numeric'})}${people[b.who]?' · '+people[b.who].name:''}`,'',CHEERS[2])}
+  else if(D.stk){const e=log[D.stk];if(e)toast(`${stkT(e.stk)} ${tasks[e.task]?.name||e.name} · ${fD(e.day,{weekday:'short',month:'short',day:'numeric'})}, ${timeStr(e.at)}`,null)}
   else if(D.rm){const e=log[D.rm];delete log[D.rm];save();toast('Sticker removed',()=>{log[e.id]=e;save()})}
   else if(D.hf!==undefined){hFilter=D.hf;rStickers()}
   else if(D.sf){sFilter=D.sf;rChores()}
