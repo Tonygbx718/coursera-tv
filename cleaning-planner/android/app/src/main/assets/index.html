@@ -272,6 +272,13 @@ details .gv{background:var(--card)}
 .steps li::before{content:counter(s);width:28px;height:28px;border-radius:50%;background:var(--deep);color:var(--deepInk);display:grid;place-items:center;font-size:13px;font-weight:750}
 .glist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .glist button{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:16px;padding:10px;text-align:left;font-weight:650;font-size:14px;line-height:1.25;min-height:60px}
+/* seasons */
+.mons{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:-6px}
+.mons button{min-height:40px;border-radius:12px;background:var(--bg);font-size:13px;font-weight:650;color:var(--mute);border:1.5px solid transparent}
+.mons button.on{background:color-mix(in srgb,var(--c-yard) 22%,var(--bg));color:var(--ink);border-color:color-mix(in srgb,var(--c-yard) 60%,transparent)}
+.sea{color:var(--c-yard);font-weight:650}
+.crow .tx small.sea{display:block;font-size:12px}
+@media(min-width:600px){.mons{grid-template-columns:repeat(12,minmax(0,1fr))}}
 /* welcome tour */
 #dTour{max-height:94vh}
 #dTour .sh{padding-bottom:18px}
@@ -373,6 +380,9 @@ details .gv{background:var(--card)}
   <label>How often<div class="cad" id="eCad"></div></label>
   <div class="two"><label>Every<input id="eN" type="number" inputmode="numeric" min="1" max="99"></label><label>&nbsp;<select id="eUnit"><option value="day">days</option><option value="week">weeks</option><option value="month">months</option></select></label></div>
   <label>Start date<input id="eStart" type="date" required></label>
+  <label>Season<div class="cad" id="eSea"></div></label>
+  <div class="mons" id="eMon" role="group" aria-label="Months this chore is done"></div>
+  <p class="hint" id="eSeaH"></p>
   <h4 id="eYrT">Your year</h4><div class="yr" id="eYr"></div>
   <p class="hint" id="eWarn"></p>
   <h4>Steps (subtasks)</h4><div class="subed" id="eSubs"></div>
@@ -430,7 +440,8 @@ const SHOP_URL='https://www.amazon.com/s?k=';
 /* ---------- catalog ---------- */
 const CATS=[{id:'rooms',name:'Rooms'},{id:'floors',name:'Floors'},{id:'laundry',name:'Linens'},{id:'systems',name:'Home systems'},{id:'yard',name:'Yard'},{id:'other',name:'Other'}];
 const CAD=[['d1','Daily'],['w1','Weekly'],['w2','Every 2 weeks'],['m1','Monthly'],['m2','Every 2 months'],['m3','Every 3 months'],['m6','Every 6 months'],['m12','Yearly']];
-const C=(k,name,cat,cad,on,hint,subs)=>({k,name,cat,cad,on,hint,subs});
+const C=(k,name,cat,cad,on,hint,subs,mo)=>({k,name,cat,cad,on,hint,subs,mo:mo||[]});
+const RNG=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
 const CATALOG=[
  C('kitchen','Kitchen','rooms','w1',1,'Work top to bottom and toward the sink, so crumbs end up somewhere easy to rinse away.',['Clear and wipe the counters','Clean the stovetop','Wipe appliance fronts','Clean the microwave','Scrub the sink','Take out the trash','Sweep and mop the floor']),
  C('bathroom','Bathrooms','rooms','w1',1,'Spray the tub and shower first and let it soak while you do everything else. Scrubbing gets much easier.',['Clean the bathtub and shower','Clean the toilet','Clean the sink and counter','Clean the mirror','Dust shelves and fixtures','Change the garbage bag','Wash the floor','Put out fresh towels']),
@@ -450,11 +461,24 @@ const CATALOG=[
  C('filter','Change air filters','systems','m3',1,'Every 3 months suits most homes. With pets or allergies, go closer to monthly. Write the date on the filter’s edge.',['Check the filter size','Turn the system off','Swap the filter (arrow toward the furnace)','Write today’s date on it']),
  C('dryer','Clean dryer vent','systems','m12',1,'Lint buildup is a leading cause of dryer fires. Longer drying times mean it’s time.',['Unplug the dryer','Disconnect the duct','Brush out the duct','Clean the outside vent flap','Reconnect and test']),
  C('hvac','HVAC maintenance','systems','m6',1,'Do it in spring before cooling season and fall before heating season.',['Turn off power at the disconnect','Clear debris around the unit','Rinse the fins gently','Check the drain line','Book a yearly tune-up']),
- C('mow','Mowing','yard','w1',1,'Never cut more than a third of the grass height at once, and change direction each time.',['Pick up sticks and stones','Mow in overlapping rows','Empty or mulch clippings','Clean under the deck (blade stopped)']),
- C('rake','Raking','yard','w2',1,'Rake onto a tarp, then drag the tarp to the bin.',[]),
- C('edge','Edge trimmer','yard','w2',1,'Turn the trimmer so the string spins vertically for a crisp sidewalk edge.',['Check line and fuel or battery','Edge along walks and drive','Sweep clippings off the pavement']),
- C('bushes','Trimming bushes','yard','m2',1,'Keep the bottom a little wider than the top so light reaches the lower leaves.',['Check for nests','Cut out dead branches','Shape the sides','Shape the top','Clean up clippings'])
+ C('mow','Mowing','yard','w1',1,'Never cut more than a third of the grass height at once, and change direction each time.',['Pick up sticks and stones','Mow in overlapping rows','Empty or mulch clippings','Clean under the deck (blade stopped)'],RNG(4,10)),
+ C('rake','Raking','yard','w2',1,'Rake onto a tarp, then drag the tarp to the bin.',[],[9,10,11]),
+ C('edge','Edge trimmer','yard','w2',1,'Turn the trimmer so the string spins vertically for a crisp sidewalk edge.',['Check line and fuel or battery','Edge along walks and drive','Sweep clippings off the pavement'],RNG(4,10)),
+ C('bushes','Trimming bushes','yard','m2',1,'Keep the bottom a little wider than the top so light reaches the lower leaves.',['Check for nests','Cut out dead branches','Shape the sides','Shape the top','Clean up clippings'],RNG(4,9)),
+ C('gutters','Clean gutters','yard','m1',0,'Work from a steady ladder and scoop into a bucket hung on the rungs. Flush the downspouts with a hose last.',['Set up the ladder safely','Scoop out leaves','Flush downspouts with a hose','Check for leaks'],[10,11]),
+ C('snow','Shovel snow and salt walks','yard','w1',0,'Shovel early and often: light snow is far easier than packed snow. Salt after you shovel, not before.',['Clear walks and steps','Clear around the car','Spread salt or grit'],[12,1,2]),
+ C('faucets','Winterize outdoor faucets','systems','m12',0,'Do it before the first hard frost so pipes can’t freeze and burst.',['Disconnect hoses','Shut off the indoor valve','Drain the faucet','Fit a faucet cover'],[10]),
+ C('grill','Clean the grill','yard','m1',0,'Heat it for 15 minutes first; burnt-on food brushes off much more easily.',['Heat and brush the grates','Empty the grease tray','Wipe the outside'],RNG(5,9)),
+ C('garden','Water and weed the garden','yard','w1',0,'Water early in the morning so less is lost to the sun and leaves dry by night.',['Pull weeds','Water at the roots','Check for pests'],RNG(5,9))
 ];
+const SEAS=[['spring','Spring',[3,4,5]],['summer','Summer',[6,7,8]],['fall','Fall',[9,10,11]],['winter','Winter',[12,1,2]]];
+const MS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const inSeason=(t,d)=>!t.months||!t.months.length||t.months.length>=12||t.months.includes(+d.slice(5,7));
+function seasonLabel(m){if(!m||!m.length||m.length>=12)return'';const S=[...new Set(m)].sort((a,b)=>a-b),key=S.join();
+  const p=SEAS.find(x=>[...x[2]].sort((a,b)=>a-b).join()===key);if(p)return p[1];
+  // find a single run, allowing the run to wrap past December
+  for(let st=1;st<=12;st++){if(!S.includes(st)||S.includes(st===1?12:st-1))continue;let n=0;while(n<12&&S.includes(((st-1+n)%12)+1))n++;if(n===S.length)return MS[st-1]+(n>1?'–'+MS[(st+n-2)%12]:'')}
+  return S.map(x=>MS[x-1]).join(', ')}
 const STK=['⭐','😊','➕','🌟','✨','💖','🎉','🌈','🫧','🌼','👏','🏅','🍀','🦄','💎','🧽','🥳','💐','🌻','🍓'];
 const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const LS='cleaning-planner-v1',LSS='cleaning-planner-settings';
@@ -485,7 +509,7 @@ const timeStr=iso=>new Date(iso).toLocaleTimeString([],{hour:'numeric',minute:'2
 
 /* ---------- state ---------- */
 let tasks={},log={},prog={},set={on:true,time:'08:00',theme:'linen',recap:'',cal:false};
-let tab='day',plan='week',sel=tod(),wk=weekStart(tod()),view=new Date(),stM=tod().slice(0,7),hFilter='',undoFn=null,cur=null,edit=null,EXP=new Set(),DONE=new Map();
+let sFilter='all',tab='day',plan='week',sel=tod(),wk=weekStart(tod()),view=new Date(),stM=tod().slice(0,7),hFilter='',undoFn=null,cur=null,edit=null,EXP=new Set(),DONE=new Map();
 view.setDate(1);
 try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j){tasks=j.tasks||{};log=j.log||{};prog=j.prog||{};if(!j.v)migrate()}}catch(e){}
 try{Object.assign(set,JSON.parse(localStorage.getItem(LSS)||'{}'))}catch(e){}
@@ -515,10 +539,11 @@ function kBefore(t,d){if(d<=t.start)return 0;
 function series(t,from,to){const out=[];
   if(t.start){const lo=plus(from,-120),hi=plus(to,120);
     for(let k=kBefore(t,lo),i=0;i<3000;k++,i++){const occ=occAt(t,k);if(occ>hi)break;
-      const mv=t.moves&&t.moves[occ];if(mv==='skip')continue;const date=mv||occ;if(date>=from&&date<=to)out.push({t,occ,date})}}
+      const mv=t.moves&&t.moves[occ];if(mv==='skip'||!mv&&!inSeason(t,occ))continue;const date=mv||occ;if(date>=from&&date<=to)out.push({t,occ,date})}}
   for(const d of t.extra||[])if(d>=from&&d<=to)out.push({t,occ:'x'+d,date:d});
   return out.sort((a,b)=>a.date<b.date?-1:1)}
-function index(){DONE=new Map();for(const e of Object.values(log)){if(e.occ)DONE.set(e.task+'|'+e.occ,e);else DONE.set(e.task+'@'+(e.date||e.day),e)}}
+function index(){for(const t of Object.values(tasks))if(!Array.isArray(t.months)){const c=t.ck&&CATALOG.find(x=>x.k===t.ck);t.months=c?c.mo.slice():[]}
+  DONE=new Map();for(const e of Object.values(log)){if(e.occ)DONE.set(e.task+'|'+e.occ,e);else DONE.set(e.task+'@'+(e.date||e.day),e)}}
 const doneE=it=>DONE.get(it.t.id+'|'+it.occ)||DONE.get(it.t.id+'@'+it.date);
 function overdue(t){const T=tod(),p=series(t,plus(T,-400),plus(T,-1)),l=p[p.length-1];return l&&!doneE(l)?{...l,over:true}:null}
 function nextUp(t){const T=tod();return overdue(t)||series(t,T,plus(T,400)).find(it=>!doneE(it))||null}
@@ -571,9 +596,9 @@ function calEvents(){const T=tod(),end=monthAdd(T,12),ev=[];
   for(const t of sorted()){const desc=[t.hint,...(t.subs||[]).map(s=>'• '+s.name)].filter(Boolean).join('\n');
     if(t.start){let k=kBefore(t,T),occ;while((occ=occAt(t,k))<T)k++;
       const raw=[];for(let i=k;(occ=occAt(t,i))<=end&&raw.length<800;i++)raw.push(occ);
-      if(raw.length){const ex=raw.filter(o=>t.moves&&t.moves[o]);
-        ev.push({title:t.name,desc,start:atTime(raw[0]),minutes:30,rrule:`FREQ=${{day:'DAILY',week:'WEEKLY',month:'MONTHLY'}[t.unit]};INTERVAL=${t.n};UNTIL=${utc(atTime(end))}`,exdates:ex.map(atTime)});
-        for(const o of ex)if(t.moves[o]!=='skip')ev.push({title:t.name,desc,start:atTime(t.moves[o]),minutes:30})}}
+      const ins=raw.filter(o=>inSeason(t,o)),sea=t.months&&t.months.length&&t.months.length<12?';BYMONTH='+[...t.months].sort((a,b)=>a-b).join(','):'';
+      if(ins.length)ev.push({title:t.name,desc,start:atTime(ins[0]),minutes:30,rrule:`FREQ=${{day:'DAILY',week:'WEEKLY',month:'MONTHLY'}[t.unit]};INTERVAL=${t.n}${sea};UNTIL=${utc(atTime(end))}`,exdates:ins.filter(o=>t.moves&&t.moves[o]).map(atTime)});
+      for(const o of raw)if(t.moves&&t.moves[o]&&t.moves[o]!=='skip')ev.push({title:t.name,desc,start:atTime(t.moves[o]),minutes:30})}
     for(const d of t.extra||[])if(d>=T&&d<=end)ev.push({title:t.name,desc,start:atTime(d),minutes:30})}
   return ev}
 function icsText(){const e=s=>String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');
@@ -663,8 +688,11 @@ function rChores(){const all=sorted();let h=header('Chores',`${all.length} on yo
     <button class="gbar" data-act="guides">${tile('floors').replace('#c-floors','#i-book')}<span class="tx"><b>How-to guides</b><small>Animated step-by-step help</small></span><span class="chev">${ic('r')}</span></button>
     <button class="gbar" data-act="tour">${tile('systems').replace('#c-systems','#i-home')}<span class="tx"><b>How to use the app</b><small>A quick tour of every feature</small></span><span class="chev">${ic('r')}</span></button></div>`;
   if(!all.length){$('#v-chores').innerHTML=h+emptyList('No chores yet.');return}
-  h+=`<div class="chores">${CATS.map(c=>{const ts=all.filter(t=>cid(t.cat)===c.id);return ts.length?`<section><div class="sh2"><h2 class="plain">${c.name}</h2><small>${ts.length}</small></div>${ts.map(t=>{const n=nextUp(t);
-    return `<div class="it" style="${cv(t.cat)}"><div class="card"><button class="cardrow" data-chore="${esc(t.id)}">${tile(t.cat)}<span class="tx"><span class="nm">${esc(t.name)}</span><span class="mt"><span>${every(t)}</span><span>${n?(n.over?'<span class="bad">Overdue</span>':'Next '+fD(n.date)):'Not scheduled'}</span>${(t.subs||[]).length?`<span>${t.subs.length} steps</span>`:''}</span></span><span class="chev">${ic('r')}</span></button></div></div>`}).join('')}</section>`:''}).join('')}</div>`;
+  const T=tod(),fit=t=>sFilter==='all'||(sFilter==='now'?inSeason(t,T):sFilter==='year'?!seasonLabel(t.months):(()=>{const m=SEAS.find(x=>x[0]===sFilter)[2];return !seasonLabel(t.months)||t.months.some(x=>m.includes(x))})());
+  h+=`<div class="filt" role="group" aria-label="Season">${[['all','All'],['now','In season now'],['year','Year-round'],...SEAS.map(x=>[x[0],x[1]])].map(([k,l])=>`<button data-sf="${k}" class="${sFilter===k?'on':''}">${l}</button>`).join('')}</div>`;
+  const shown=all.filter(fit);if(!shown.length)h+='<div class="empty">No chores match this season.</div>';
+  h+=`<div class="chores">${CATS.map(c=>{const ts=shown.filter(t=>cid(t.cat)===c.id);return ts.length?`<section><div class="sh2"><h2 class="plain">${c.name}</h2><small>${ts.length}</small></div>${ts.map(t=>{const n=nextUp(t);
+    return `<div class="it" style="${cv(t.cat)}"><div class="card"><button class="cardrow" data-chore="${esc(t.id)}">${tile(t.cat)}<span class="tx"><span class="nm">${esc(t.name)}</span><span class="mt"><span>${every(t)}</span>${seasonLabel(t.months)?`<span class="sea">${seasonLabel(t.months)}</span>`:''}<span>${n?(n.over?'<span class="bad">Overdue</span>':(inSeason(t,T)?'Next ':'Back ')+fD(n.date)):'Not scheduled'}</span>${(t.subs||[]).length?`<span>${t.subs.length} steps</span>`:''}</span></span><span class="chev">${ic('r')}</span></button></div></div>`}).join('')}</section>`:''}).join('')}</div>`;
   $('#v-chores').innerHTML=h}
 
 function rStickers(){const [y,m]=stM.split('-').map(Number),L=Object.values(log),mine=L.filter(e=>e.day.startsWith(stM)).sort((a,b)=>a.at<b.at?-1:1),T=tod();
@@ -689,7 +717,7 @@ function openItem(tid,occ,date,keep){const t=tasks[tid];if(!t){$('#dItem').close
   const T=tod(),it={t,occ,date},o=overdue(t);if(o&&o.occ===occ)it.over=true;const e=doneE(it),k=gKey(t),isX=occ[0]==='x',moved=t.moves&&t.moves[occ];
   const yr=series(t,T,plus(monthAdd(T,12),-1));
   const body=$('#itemBody'),top=body.scrollTop;
-  body.innerHTML=`<div class="grab"></div><div class="ihead">${tile(t.cat)}<div><h3>${esc(t.name)}</h3><div class="mt"><span>${status(it)}</span><span>${every(t)}</span>${moved?`<span>moved from ${fD(occ)}</span>`:''}</div></div></div>
+  body.innerHTML=`<div class="grab"></div><div class="ihead">${tile(t.cat)}<div><h3>${esc(t.name)}</h3><div class="mt"><span>${status(it)}</span><span>${every(t)}</span>${seasonLabel(t.months)?`<span>${seasonLabel(t.months)} only</span>`:''}${moved?`<span>moved from ${fD(occ)}</span>`:''}</div></div></div>
    ${(t.subs||[]).length?`<h4>Checklist</h4><div class="card" style="background:var(--bg)">${subsHTML(it,'padding:6px 14px')}</div>`:''}
    <div class="acts"><button class="btn${e?' ghost':''}" style="flex:1" data-act="itemdone">${e?`Done ${e.stk||''} · undo`:'Mark done'}</button></div>
    ${t.hint?`<div class="hintbox"><b>Helpful hint</b>${esc(t.hint)}</div>`:''}
@@ -707,30 +735,34 @@ function moveCur(to){const it=curIt();if(!it||!to)return;const t={...it.t,moves:
 
 /* ---------- edit sheet ---------- */
 function openEdit(id,draft){const t=id?tasks[id]:(draft||{name:'',cat:'rooms',n:1,unit:'week',start:tod(),subs:[],hint:''});
-  edit={id,ck:t.ck||'',cat:t.cat||'rooms',n:t.n,unit:t.unit,subs:(t.subs||[]).map(s=>({...s})),rec:draft&&draft.rec,orig:id?{n:t.n,unit:t.unit,start:t.start}:null};
+  edit={id,ck:t.ck||'',cat:t.cat||'rooms',n:t.n,unit:t.unit,months:(t.months||[]).slice(),subs:(t.subs||[]).map(s=>({...s})),rec:draft&&draft.rec,orig:id?{n:t.n,unit:t.unit,start:t.start,months:(t.months||[]).join()}:null};
   $('#eTitle').textContent=id?'Edit chore':'New chore';$('#eName').value=t.name;$('#eN').value=t.n;$('#eUnit').value=t.unit;$('#eStart').value=t.start||tod();$('#eHint').value=t.hint||'';
   $('#eDel').style.visibility=id?'visible':'hidden';drawEdit();$('#dEdit').showModal()}
 function drawEdit(){const ck=edit.ck&&CATALOG.find(c=>c.k===edit.ck),rec=edit.rec||(ck&&ck.cad),key=({day:'d',week:'w',month:'m'}[edit.unit])+edit.n;
   $('#eCat').innerHTML=CATS.map(c=>`<button type="button" style="${cv(c.id)}" data-ecat="${c.id}" class="${c.id===cid(edit.cat)?'on':''}">${tile(c.id)}${c.name}</button>`).join('');
   $('#eCad').innerHTML=CAD.map(([k,l])=>`<button type="button" data-ecad="${k}" class="${k===key?'on':''}${k===rec?' rec':''}">${l}</button>`).join('');
-  const t={n:edit.n,unit:edit.unit,start:$('#eStart').value||tod()},T=tod(),list=[];
-  if(t.n>0)for(let k=0;k<400&&list.length<60;k++){const d=occAt(t,k);if(d>=monthAdd(t.start<T?T:t.start,12))break;if(d>=T)list.push(d)}
+  const t={n:edit.n,unit:edit.unit,start:$('#eStart').value||tod(),months:edit.months},T=tod(),list=[],M=edit.months,all=!M.length;
+  const lab=seasonLabel(M),pre=SEAS.find(x=>x[1]===lab);
+  $('#eSea').innerHTML=[['','All year'],...SEAS.map(x=>[x[0],x[1]])].map(([k,l])=>`<button type="button" data-esea="${k||'all'}" class="${(k?pre&&pre[0]===k:all)?'on':''}">${l}</button>`).join('');
+  $('#eMon').innerHTML=MS.map((m,i)=>`<button type="button" data-emon="${i+1}" class="${all||M.includes(i+1)?'on':''}" aria-pressed="${all||M.includes(i+1)}">${m}</button>`).join('');
+  $('#eSeaH').textContent=all?'Done all year. Tap months to limit it to a season.':`Only planned in ${lab}. Other months are skipped.`;
+  if(t.n>0)for(let k=0;k<1200&&list.length<60;k++){const d=occAt(t,k);if(d>=monthAdd(t.start<T?T:t.start,12))break;if(d>=T&&inSeason(t,d))list.push(d)}
   $('#eYrT').textContent=`Your year · ${list.length} date${list.length===1?'':'s'}`;
   $('#eYr').innerHTML=list.slice(0,36).map(d=>`<span>${fD(d)}</span>`).join('')+(list.length>36?`<span>+${list.length-36} more</span>`:'');
-  const o=edit.orig;$('#eWarn').textContent=o&&(o.n!==t.n||o.unit!==t.unit||o.start!==t.start)?'Saving replaces the planned dates from today on. Past chores and stickers stay.':'';
+  const o=edit.orig;$('#eWarn').textContent=o&&(o.n!==t.n||o.unit!==t.unit||o.start!==t.start||o.months!==M.join())?'Saving replaces the planned dates from today on. Past chores and stickers stay.':'';
   $('#eSubs').innerHTML=edit.subs.length?edit.subs.map((s,i)=>`<div><span>${esc(s.name)}</span><button type="button" class="x" data-esub="${i}" aria-label="Remove ${esc(s.name)}">${ic('x')}</button></div>`).join(''):'<p class="hint">No steps yet. Add the parts of this chore you want to tick off.</p>'}
 function addSub(){const v=$('#eSubIn').value.trim();if(!v)return;edit.subs.push({id:uid(),name:v});$('#eSubIn').value='';drawEdit();$('#eSubIn').focus()}
 
 /* ---------- chooser ---------- */
 function openChooser(){const have=new Set(Object.values(tasks).map(t=>t.ck).filter(Boolean)),first=!Object.keys(tasks).length;$('#chStart').value=tod();
   const left=CATALOG.filter(c=>!have.has(c.k));
-  $('#chList').innerHTML=left.length?CATS.map(g=>{const cs=left.filter(c=>c.cat===g.id);return cs.length?`<div class="ctitle">${g.name}</div>`+cs.map(c=>`<div class="crow" style="${cv(c.cat)}"><button type="button" class="ck${first&&c.on?' on':''}" data-chk="${c.k}" aria-label="Include ${esc(c.name)}"><i>${ic('ok')}</i></button><span class="tx">${esc(c.name)}</span><select data-chc="${c.k}" aria-label="How often: ${esc(c.name)}">${CAD.map(([k,l])=>`<option value="${k}"${k===c.cad?' selected':''}>${l}${k===c.cad?' ★':''}</option>`).join('')}</select></div>`).join(''):''}).join('')+'<p class="hint">★ marks the recommended schedule.</p>'
+  $('#chList').innerHTML=left.length?CATS.map(g=>{const cs=left.filter(c=>c.cat===g.id);return cs.length?`<div class="ctitle">${g.name}</div>`+cs.map(c=>`<div class="crow" style="${cv(c.cat)}"><button type="button" class="ck${first&&c.on?' on':''}" data-chk="${c.k}" aria-label="Include ${esc(c.name)}"><i>${ic('ok')}</i></button><span class="tx">${esc(c.name)}${c.mo.length?`<small class="sea">${seasonLabel(c.mo)}</small>`:''}</span><select data-chc="${c.k}" aria-label="How often: ${esc(c.name)}">${CAD.map(([k,l])=>`<option value="${k}"${k===c.cad?' selected':''}>${l}${k===c.cad?' ★':''}</option>`).join('')}</select></div>`).join(''):''}).join('')+'<p class="hint">★ marks the recommended schedule. Seasonal chores, like mowing, are only planned in their months; change the months any time in the chore’s settings.</p>'
     :'<p class="hint">Every recommended chore is already on your list. Create your own below.</p>';
   $('#chAdd').style.display=left.length?'':'none';$('#dChooser').showModal()}
 function addChosen(){const start=$('#chStart').value||tod(),picked=[...document.querySelectorAll('#chList .ck.on')].map(b=>b.dataset.chk);
   if(!picked.length){toast('Tick the chores you want first',null);return}
   for(const k of picked){const c=CATALOG.find(x=>x.k===k),{n,unit}=fromCad(document.querySelector(`[data-chc="${k}"]`).value),id=uid();
-    tasks[id]={id,ck:k,name:c.name,cat:c.cat,n,unit,start,subs:c.subs.map(s=>({id:uid(),name:s})),hint:c.hint,moves:{},extra:[]}}
+    tasks[id]={id,ck:k,name:c.name,cat:c.cat,n,unit,start,months:c.mo.slice(),subs:c.subs.map(s=>({id:uid(),name:s})),hint:c.hint,moves:{},extra:[]}}
   $('#dChooser').close();save();toast(`${picked.length} chore${picked.length===1?'':'s'} planned through ${fD(monthAdd(start,12),{month:'short',year:'numeric'})}`,null)}
 
 /* ---------- recap ---------- */
@@ -747,7 +779,7 @@ function tourSlides(){const okI=`<i>${ic('ok')}</i>`,row=(n,c,meta,sub,done)=>`<
   return [
   {t:'Welcome to your cleaning planner',d:'Plan every chore in your home, get a reminder when it’s due, and earn a sticker each time you finish one. Here’s a quick tour. It takes about a minute.',
    a:`<div class="script">Hello!</div><div class="pills"><span style="${cv('rooms')}">${tile('rooms')}</span><span>${tile('floors')}</span><span>${tile('laundry')}</span><span>${tile('systems')}</span><span>${tile('yard')}</span></div>`},
-  {t:'1. Pick your chores',d:'Tap <b>+</b> and choose <b>Add chores from the list</b>. Each chore has a recommended schedule marked ★. Change any of them, pick a <b>start date</b>, and the next 12 months are planned for you. You can also create your own chores.',
+  {t:'1. Pick your chores',d:'Tap <b>+</b> and choose <b>Add chores from the list</b>. Each chore has a recommended schedule marked ★. Change any of them, pick a <b>start date</b>, and the next 12 months are planned for you. Seasonal chores like mowing or raking leaves are only planned in their months. You can also create your own chores.',
    a:`<div class="crow" style="${cv('systems')}"><span class="ck on">${okI}</span><span class="tx">Change air filters</span><span class="pills"><span>Every 3 months ★</span></span></div><div class="crow" style="${cv('rooms')}"><span class="ck on">${okI}</span><span class="tx">Bathrooms</span><span class="pills"><span>Weekly ★</span></span></div><div class="crow" style="${cv('yard')}"><span class="ck">${okI}</span><span class="tx">Mowing</span><span class="pills"><span>Weekly ★</span></span></div>`},
   {t:'2. Check things off today',d:'The <b>Today</b> tab is your checklist. Tap the circle when a chore is done; the date and time are saved for you. Chores with steps show a counter like <b>2/8</b>. Open it to tick each step, and the chore completes when every step is done.',
    a:`<div class="tl" style="padding-left:40px"><div class="it done" style="${cv('rooms')}"><span class="ck" style="left:-44px;top:8px"><i style="background:var(--c)">${ic('ok')}</i></span>${row('Kitchen','rooms','Done today ⭐','')}</div><div class="it" style="${cv('rooms')}"><span class="ck" style="left:-44px;top:8px">${okI}</span>${row('Bathrooms','rooms','Due today','2/8')}</div></div>`},
@@ -802,6 +834,9 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
   else if(D.stk){const e=log[D.stk];if(e)toast(`${e.stk} ${tasks[e.task]?.name||e.name} · ${fD(e.day,{weekday:'short',month:'short',day:'numeric'})}, ${timeStr(e.at)}`,null)}
   else if(D.rm){const e=log[D.rm];delete log[D.rm];save();toast('Sticker removed',()=>{log[e.id]=e;save()})}
   else if(D.hf!==undefined){hFilter=D.hf;rStickers()}
+  else if(D.sf){sFilter=D.sf;rChores()}
+  else if(D.esea){const p=SEAS.find(x=>x[0]===D.esea);edit.months=p?p[2].slice():[];drawEdit()}
+  else if(D.emon){const m=+D.emon,a=edit.months.length?edit.months.slice():RNG(1,12);const i=a.indexOf(m);i<0?a.push(m):a.splice(i,1);edit.months=a.length>=12?[]:a;drawEdit()}
   else if(D.ecat){edit.cat=D.ecat;drawEdit()}
   else if(D.ecad){Object.assign(edit,fromCad(D.ecad));$('#eN').value=edit.n;$('#eUnit').value=edit.unit;drawEdit()}
   else if(D.esub!==undefined){edit.subs.splice(+D.esub,1);drawEdit()}
@@ -839,8 +874,8 @@ $('#eUnit').onchange=()=>{edit.unit=$('#eUnit').value;drawEdit()};
 $('#eStart').onchange=drawEdit;
 $('#fEdit').addEventListener('submit',ev=>{ev.preventDefault();const name=$('#eName').value.trim(),start=$('#eStart').value;if(!name||!start)return;
   const id=edit.id||uid(),old=tasks[id]||{moves:{},extra:[]},n=Math.max(1,Math.min(99,parseInt($('#eN').value)||1)),unit=$('#eUnit').value,T=tod();
-  let moves={...(old.moves||{})};if(old.start&&(old.start!==start||old.n!==n||old.unit!==unit))for(const k of Object.keys(moves))if(k>=T)delete moves[k];
-  tasks[id]={...old,id,ck:edit.ck||old.ck||'',name,cat:edit.cat,n,unit,start,subs:edit.subs,hint:$('#eHint').value.trim(),moves,extra:old.extra||[]};
+  let moves={...(old.moves||{})};if(old.start&&(old.start!==start||old.n!==n||old.unit!==unit||(old.months||[]).join()!==edit.months.join()))for(const k of Object.keys(moves))if(k>=T)delete moves[k];
+  tasks[id]={...old,id,ck:edit.ck||old.ck||'',name,cat:edit.cat,n,unit,start,months:edit.months.slice(),subs:edit.subs,hint:$('#eHint').value.trim(),moves,extra:old.extra||[]};
   $('#dEdit').close();save();toast(edit.id?'Schedule updated':`${name} planned for the year`,null)});
 $('#eDel').onclick=()=>{const t=tasks[edit.id];if(!t)return;delete tasks[t.id];$('#dEdit').close();save();toast(`${t.name} deleted`,()=>{tasks[t.id]=t;save()})};
 $('#oAdd').onclick=()=>{const t={...tasks[$('#oSel').value]},d=$('#oDate').value;if(!t.id||!d)return;t.extra=[...new Set([...(t.extra||[]),d])].sort();tasks[t.id]=t;$('#dOne').close();save();toast(`${t.name} added on ${fD(d)}`,null)};
