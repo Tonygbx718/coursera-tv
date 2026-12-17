@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cleaning planner</title>
 <meta name="claude:search" content="A home cleaning planner. Pick chores with recommended schedules, plan the year, tick off steps on a daily checklist, and see the week or month on a calendar. Finished chores earn emoji stickers with a confetti burst, and each chore has hints and animated how-to guides. Works like a chore chart or housekeeping calendar.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#f2efe9">
 <script type="application/json" id="claude-artifacts-manifest">{"permissions":["notifications"]}</script>
 <style>
 @font-face{font-family:Jakarta;src:url(fonts/jakarta.woff2) format("woff2");font-weight:200 800;font-display:block}
@@ -272,6 +276,15 @@ details .gv{background:var(--card)}
 .steps li::before{content:counter(s);width:28px;height:28px;border-radius:50%;background:var(--deep);color:var(--deepInk);display:grid;place-items:center;font-size:13px;font-weight:750}
 .glist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .glist button{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:16px;padding:10px;text-align:left;font-weight:650;font-size:14px;line-height:1.25;min-height:60px}
+/* sync */
+.syncbox{display:flex;flex-direction:column;gap:10px}
+.syform{display:flex;flex-direction:column;gap:10px}
+.syform .hint:empty{display:none}
+.syncon{display:flex;align-items:center;gap:12px;background:var(--bg);border-radius:16px;padding:12px 14px}
+.syncon b{display:block;font-size:15px;word-break:break-all}.syncon small{color:var(--mute);font-size:13px}
+.syncon .dot{width:10px;height:10px;border-radius:50%;background:var(--acc);flex:none}
+.syncon .dot.saving,.syncon .dot.connecting{background:var(--c-systems)}.syncon .dot.error,.syncon .dot.offline{background:var(--bad)}
+.syncbox a{color:var(--acc);font-weight:650;word-break:break-all}
 /* family */
 .whot{display:inline-flex;align-items:center;gap:3px;background:var(--soft);color:var(--ink);border-radius:99px;padding:0 8px 0 5px;font-weight:650;font-size:12px;line-height:20px}
 .mini .whot{padding:0 5px;margin-left:4px;vertical-align:1px}
@@ -421,6 +434,8 @@ details .gv{background:var(--card)}
   <label class="switch"><span>Daily reminder</span><input type="checkbox" id="rOn"></label>
   <label>Reminder time<input type="time" id="rTime" value="08:00"></label>
   <p class="hint">Once a day at this time you get a notification listing chores that are due or overdue.</p>
+  <h4>Sync phone and computer</h4>
+  <div id="syncBox" class="syncbox"></div>
   <h4>Family</h4>
   <p class="hint">Add the people who share the chores, then pick who does each chore when you edit it. Each person can tap their name at the top of the app to see just their chores and stickers. Tap an animal to change it.</p>
   <div class="subed" id="famList"></div>
@@ -524,6 +539,7 @@ const timeStr=iso=>new Date(iso).toLocaleTimeString([],{hour:'numeric',minute:'2
 let people={},tasks={},log={},prog={},set={on:true,time:'08:00',theme:'linen',recap:'',cal:false};
 let sFilter='all',tab='day',plan='week',sel=tod(),wk=weekStart(tod()),view=new Date(),stM=tod().slice(0,7),hFilter='',undoFn=null,cur=null,edit=null,EXP=new Set(),DONE=new Map();
 view.setDate(1);
+if(B&&B.legacyData){try{const L=JSON.parse(B.legacyData()||'null');if(L&&!localStorage.getItem(LS)){if(L.d)localStorage.setItem(LS,L.d);if(L.s)localStorage.setItem(LSS,L.s)}}catch(e){}try{B.legacyDone()}catch(e){}}
 try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j){tasks=j.tasks||{};log=j.log||{};prog=j.prog||{};people=j.people||{};if(!j.v)migrate()}}catch(e){}
 try{Object.assign(set,JSON.parse(localStorage.getItem(LSS)||'{}'))}catch(e){}
 
@@ -539,8 +555,8 @@ function migrate(){ // version 1 kept "last done" + scheduled dates; version 2 p
   }
   for(const e of Object.values(log)){e.date=e.date||e.sched||e.day;e.stk=e.stk||STK[0]}
 }
-function persist(){try{localStorage.setItem(LS,JSON.stringify({v:2,tasks,log,prog,people}))}catch(e){}window.CP&&CP.onSave&&CP.onSave()}
-function saveSet(){try{localStorage.setItem(LSS,JSON.stringify(set))}catch(e){}syncReminders();window.CP&&CP.onSave&&CP.onSave()}
+function persist(){try{localStorage.setItem(LS,JSON.stringify({v:2,tasks,log,prog,people}))}catch(e){}window.CP&&CP.save()}
+function saveSet(){try{localStorage.setItem(LSS,JSON.stringify(set))}catch(e){}syncReminders();window.CP&&CP.save()}
 function save(){persist();index();syncReminders();render();if($('#dItem').open&&cur)openItem(cur.tid,cur.occ,cur.date,true)}
 
 /* ---------- schedule engine ---------- */
@@ -927,7 +943,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()})
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',applyTheme);
 
 /* hooks for desktop.js (desktop app and web); unused on Android */
-window.CP={onSave:null,download:null,toast,
+window.CP={hooks:[],save(){this.hooks.forEach(f=>{try{f()}catch(e){}})},download:null,toast,
   get:()=>({tasks,log,prog,people,set}),
   load(j){j=JSON.parse(JSON.stringify(j));tasks=j.tasks||{};log=j.log||{};prog=j.prog||{};people=j.people||{};if(j.set){const c=set.cal,w=set.who;Object.assign(set,j.set);set.cal=c;set.who=w}
     try{localStorage.setItem(LSS,JSON.stringify(set))}catch(e){}persist();index();applyTheme();render();syncReminders()},
@@ -936,6 +952,20 @@ index();applyTheme();persist();render();syncReminders();
 if(!set.tour&&!Object.keys(tasks).length)setTimeout(openTour,250);else maybeRecap();
 }
 </script>
+<script src="sync.js"></script>
 <script src="desktop.js"></script>
+<script src="firebase-config.js"></script>
+<script src="cloud.js"></script>
+<script>
+/* Web app (GitHub Pages): work offline and offer "Install app" on computers. Not used on Android or inside Claude. */
+if(!window.AndroidBridge&&!window.claude&&location.protocol==='https:'&&'serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+  let ask=null;const box=document.getElementById('deskBox');
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;if(document.getElementById('instBtn'))return;
+    const b=document.createElement('button');b.id='instBtn';b.innerHTML='<span class="tile"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H4zM9 20h6M12 16v4"/></svg></span><span>Install as a desktop app<small>Its own window and icon on your computer</small></span>';
+    b.onclick=async()=>{if(!ask)return;ask.prompt();await ask.userChoice.catch(()=>{});ask=null;b.remove()};box.appendChild(b)});
+  addEventListener('appinstalled',()=>{const b=document.getElementById('instBtn');b&&b.remove()});
+}
+</script>
 </body>
 </html>

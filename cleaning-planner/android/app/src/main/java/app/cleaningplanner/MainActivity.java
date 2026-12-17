@@ -13,12 +13,18 @@ import android.view.View;
 import android.view.WindowInsets;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 
 public class MainActivity extends Activity {
+    /** The app's pages are served from this https address (mapped to the APK's assets below), so
+     *  sign-in and sync work like on any secure website. */
+    static final String HOST = "appassets.androidplatform.net";
+    static final String HOME = "https://" + HOST + "/index.html";
+    static final String APP_PREFS = "app";
     private WebView web;
     private FrameLayout root;
 
@@ -63,15 +69,37 @@ public class MainActivity extends Activity {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
                 String url = req.getUrl().toString();
-                if (url.startsWith("file:///android_asset/")) return false;
+                if (url.startsWith("file:///android_asset/") || HOST.equals(req.getUrl().getHost())) return false;
                 if (url.startsWith("https://") || url.startsWith("http://")) {
                     try { startActivity(new Intent(Intent.ACTION_VIEW, req.getUrl())); } catch (Exception ignored) { }
                 }
                 return true;
             }
+
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
+                android.net.Uri u = req.getUrl();
+                if (!HOST.equals(u.getHost()) || !"https".equals(u.getScheme())) return null;
+                String path = u.getPath() == null ? "" : u.getPath().replaceFirst("^/+", "");
+                if (path.isEmpty()) path = "index.html";
+                if (path.contains("..")) return notFound();
+                try {
+                    java.io.InputStream in = getAssets().open(path);
+                    String mime = mimeOf(path);
+                    boolean text = mime.startsWith("text/") || mime.endsWith("javascript") || mime.endsWith("json");
+                    WebResourceResponse r = new WebResourceResponse(mime, text ? "utf-8" : null, in);
+                    java.util.Map<String, String> h = new java.util.HashMap<>();
+                    h.put("Cache-Control", "no-cache");
+                    r.setResponseHeaders(h);
+                    return r;
+                } catch (java.io.IOException e) {
+                    return notFound();
+                }
+            }
         });
         if (saved != null) web.restoreState(saved);
-        else web.loadUrl("file:///android_asset/index.html");
+        else if (getSharedPreferences(APP_PREFS, MODE_PRIVATE).getBoolean("migrated", false)) web.loadUrl(HOME);
+        else web.loadUrl("file:///android_asset/migrate.html"); // one time: carry chores over from older versions
 
         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
@@ -85,6 +113,22 @@ public class MainActivity extends Activity {
             boolean ok = results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED;
             web.evaluateJavascript("window.onCalendarAccess&&window.onCalendarAccess(" + ok + ")", null);
         }
+    }
+
+    static WebResourceResponse notFound() {
+        return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", new java.util.HashMap<>(), new java.io.ByteArrayInputStream(new byte[0]));
+    }
+
+    static String mimeOf(String p) {
+        p = p.toLowerCase(java.util.Locale.ROOT);
+        if (p.endsWith(".html")) return "text/html";
+        if (p.endsWith(".js")) return "application/javascript";
+        if (p.endsWith(".css")) return "text/css";
+        if (p.endsWith(".json") || p.endsWith(".webmanifest")) return "application/json";
+        if (p.endsWith(".woff2")) return "font/woff2";
+        if (p.endsWith(".png")) return "image/png";
+        if (p.endsWith(".svg")) return "image/svg+xml";
+        return "application/octet-stream";
     }
 
     private void js(String code) {
@@ -106,6 +150,24 @@ public class MainActivity extends Activity {
     }
 
     private class Bridge {
+        /** Called once by migrate.html with chores saved by older versions; then opens the app. */
+        @JavascriptInterface
+        public void migrated(String json) {
+            getSharedPreferences(APP_PREFS, MODE_PRIVATE).edit().putString("legacy", json).putBoolean("migrated", true).apply();
+            runOnUiThread(() -> web.loadUrl(HOME));
+        }
+
+        /** The old data for the page to import, or "" once it has been taken. */
+        @JavascriptInterface
+        public String legacyData() {
+            return getSharedPreferences(APP_PREFS, MODE_PRIVATE).getString("legacy", "");
+        }
+
+        @JavascriptInterface
+        public void legacyDone() {
+            getSharedPreferences(APP_PREFS, MODE_PRIVATE).edit().remove("legacy").apply();
+        }
+
         @JavascriptInterface
         public void setReminders(String json) {
             getSharedPreferences(ReminderReceiver.PREFS, MODE_PRIVATE).edit().putString("data", json).apply();

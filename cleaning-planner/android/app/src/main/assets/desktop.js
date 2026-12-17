@@ -7,8 +7,7 @@
   const C = window.claude, CP = window.CP;
   if (!C || !C.use || !CP) return;
   const $ = s => document.querySelector(s);
-  const hooks = [];
-  CP.onSave = () => hooks.forEach(f => { try { f(); } catch (e) {} });
+  CP.hooks = CP.hooks || [];
   const box = () => $('#deskBox');
   const icon = (svgPath) => `<svg viewBox="0 0 24 24"><path d="${svgPath}"/></svg>`;
 
@@ -83,7 +82,7 @@
       dk.notification.show({ body: body.length > 300 ? body.slice(0, 297) + '…' : body })
         .then(() => { try { localStorage.setItem(key, today()); } catch (e) {} }, () => {});
     }
-    hooks.push(() => setTimeout(tick, 50));
+    CP.hooks.push(() => setTimeout(tick, 50));
     setInterval(tick, 60000); setTimeout(tick, 1500);
   });
 
@@ -92,71 +91,6 @@
     if (!db || !user) return;
     const uid = await user.id().catch(() => null);
     if (!uid) return;
-    const col = db.collection('data/users/' + uid);
-    const sent = new Map();
-    let ready = false, flushing = false, again = false, timer = 0, warned = false;
-
-    const safe = id => String(id).replace(/[^A-Za-z0-9_\-.~:@+]/g, '_');
-    function docsOf(s) {
-      const o = {};
-      for (const t of Object.values(s.tasks || {})) o['t_' + safe(t.id)] = { kind: 'task', v: t };
-      for (const e of Object.values(s.log || {})) {
-        const k = 'log_' + safe((e.day || '').slice(0, 7) || 'old');
-        (o[k] = o[k] || { kind: 'log', v: {} }).v[e.id] = e;
-      }
-      o.prog = { kind: 'prog', v: s.prog || {} };
-      o.people = { kind: 'people', v: s.people || {} };
-      const { cal, who, ...st } = s.set || {};
-      o.settings = { kind: 'set', v: st };
-      return o;
-    }
-    const fail = () => { if (!warned) { warned = true; CP.toast('Couldn’t save to your account. Changes stay on this device for now.', null); } };
-    async function flush() {
-      if (flushing) { again = true; return; }
-      flushing = true; timer = 0;
-      try {
-        const want = docsOf(CP.get());
-        for (const [id, d] of Object.entries(want)) {
-          const j = JSON.stringify(d);
-          if (sent.get(id) === j) continue;
-          sent.set(id, j);
-          await col.doc(id).set(d).catch(e => { sent.delete(id); fail(); });
-        }
-        for (const id of [...sent.keys()]) if (!(id in want)) {
-          sent.delete(id);
-          await col.doc(id).delete().catch(fail);
-        }
-      } finally {
-        flushing = false;
-        if (again) { again = false; flush(); }
-      }
-    }
-    hooks.push(() => { if (ready) { clearTimeout(timer); timer = setTimeout(flush, 400); } });
-
-    const slow = setTimeout(() => { if (!ready) CP.toast('Can’t reach your saved chores yet. Showing this device’s copy.', null); }, 10000);
-    col.onSnapshot(snap => {
-      if (snap.metadata.fromCache && !ready) return;
-      if (snap.metadata.hasPendingWrites || flushing || timer) return;
-      clearTimeout(slow);
-      const remote = {};
-      for (const d of snap.docs) remote[d.id] = d.data();
-      if (!ready) {
-        ready = true;
-        if (snap.empty) { flush(); return; } // first use of this account: save what's on this device
-      }
-      sent.clear();
-      for (const id in remote) sent.set(id, JSON.stringify(remote[id]));
-      const s = { tasks: {}, log: {}, prog: {}, people: {}, set: {} };
-      for (const d of Object.values(remote)) {
-        if (!d || !d.v) continue;
-        if (d.kind === 'task' && d.v.id) s.tasks[d.v.id] = d.v;
-        else if (d.kind === 'log') Object.assign(s.log, d.v);
-        else if (d.kind === 'prog') s.prog = d.v;
-        else if (d.kind === 'people') s.people = d.v;
-        else if (d.kind === 'set') s.set = d.v;
-      }
-      const cur = CP.get();
-      if (JSON.stringify(docsOf(cur)) !== JSON.stringify(docsOf({ ...s, set: { ...cur.set, ...s.set } }))) CP.load(s);
-    }, () => { clearTimeout(slow); });
+    if (window.CPSync) window.CPSync(db.collection('data/users/' + uid));
   });
 })();
