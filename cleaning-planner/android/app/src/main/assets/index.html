@@ -2,8 +2,10 @@
 <html lang="en" data-th="linen">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cleaning planner</title>
+<meta name="claude:search" content="A home cleaning planner. Pick chores with recommended schedules, plan the year, tick off steps on a daily checklist, and see the week or month on a calendar. Finished chores earn emoji stickers with a confetti burst, and each chore has hints and animated how-to guides. Works like a chore chart or housekeeping calendar.">
+<script type="application/json" id="claude-artifacts-manifest">{"permissions":["notifications"]}</script>
 <style>
 @font-face{font-family:Jakarta;src:url(fonts/jakarta.woff2) format("woff2");font-weight:200 800;font-display:block}
 @font-face{font-family:Caveat;src:url(fonts/caveat.woff2) format("woff2");font-weight:400 700;font-display:block}
@@ -373,6 +375,7 @@ details .gv{background:var(--card)}
   </div>
   <div id="calList" class="menu"></div>
   <button class="btn ghost wide" data-act="calremove" id="calRemove">Remove chores from the phone calendar</button>
+  <div id="deskBox" class="menu"></div>
   <h4>Your data</h4>
   <button class="btn ghost wide" id="expBtn">Back up data</button>
   <label>Restore from a backup<textarea id="impTx" placeholder="Paste backup text here"></textarea></label>
@@ -465,8 +468,8 @@ function migrate(){ // version 1 kept "last done" + scheduled dates; version 2 p
   }
   for(const e of Object.values(log)){e.date=e.date||e.sched||e.day;e.stk=e.stk||STK[0]}
 }
-function persist(){try{localStorage.setItem(LS,JSON.stringify({v:2,tasks,log,prog}))}catch(e){}}
-function saveSet(){try{localStorage.setItem(LSS,JSON.stringify(set))}catch(e){}syncReminders()}
+function persist(){try{localStorage.setItem(LS,JSON.stringify({v:2,tasks,log,prog}))}catch(e){}window.CP&&CP.onSave&&CP.onSave()}
+function saveSet(){try{localStorage.setItem(LSS,JSON.stringify(set))}catch(e){}syncReminders();window.CP&&CP.onSave&&CP.onSave()}
 function save(){persist();index();syncReminders();render();if($('#dItem').open&&cur)openItem(cur.tid,cur.occ,cur.date,true)}
 
 /* ---------- schedule engine ---------- */
@@ -556,6 +559,7 @@ window.onCalendarDone=(n,err)=>{if(n<0){toast('Couldn’t add to the calendar: '
 window.onCalendarRemoved=n=>{set.cal=false;saveSet();toast(`Removed ${n} calendar entries`,null);syncCalBtn()};
 function syncCalBtn(){$('#calRemove').style.display=set.cal?'':'none'}
 function calIcs(){const txt=icsText();if(B&&B.shareFile){B.shareFile('cleaning-plan.ics','text/calendar',txt);return}
+  if(window.CP&&CP.download){CP.download('cleaning-plan.ics',txt);return}
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/calendar'}));a.download='cleaning-plan.ics';document.body.appendChild(a);a.click();a.remove()}
 
 /* ---------- pieces ---------- */
@@ -771,14 +775,21 @@ $('#eDel').onclick=()=>{const t=tasks[edit.id];if(!t)return;delete tasks[t.id];$
 $('#oAdd').onclick=()=>{const t={...tasks[$('#oSel').value]},d=$('#oDate').value;if(!t.id||!d)return;t.extra=[...new Set([...(t.extra||[]),d])].sort();tasks[t.id]=t;$('#dOne').close();save();toast(`${t.name} added on ${fD(d)}`,null)};
 $('#rOn').onchange=()=>{set.on=$('#rOn').checked;saveSet()};
 $('#rTime').onchange=()=>{set.time=$('#rTime').value||'08:00';saveSet()};
-$('#expBtn').onclick=()=>{const txt=JSON.stringify({app:'cleaning-planner',v:2,tasks,log,prog});if(B){try{B.share(txt);return}catch(e){}}navigator.clipboard?.writeText(txt).then(()=>toast('Backup copied',null),()=>{})};
+$('#expBtn').onclick=()=>{const txt=JSON.stringify({app:'cleaning-planner',v:2,tasks,log,prog});if(B){try{B.share(txt);return}catch(e){}}if(CP.download){CP.download('cleaning-planner-backup.json',txt);return}navigator.clipboard?.writeText(txt).then(()=>toast('Backup copied',null),()=>{})};
 $('#impBtn').onclick=()=>{try{const j=JSON.parse($('#impTx').value);if(!j.tasks||!j.log)throw 0;const p=[tasks,log,prog];tasks=j.tasks;log=j.log;prog=j.prog||{};if(!j.v)migrate();$('#dSet').close();save();toast('Backup restored',()=>{[tasks,log,prog]=p;save()})}catch(e){toast('That doesn’t look like a backup from this app',null)}};
 window.onBack=()=>{const o=[...document.querySelectorAll('dialog')].reverse().find(d=>d.open);if(o){o.close();return true}if(tab!=='day'){tab='day';render();return true}return false};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',applyTheme);
 
+/* hooks for desktop.js (desktop app and web); unused on Android */
+window.CP={onSave:null,download:null,toast,
+  get:()=>({tasks,log,prog,set}),
+  load(j){j=JSON.parse(JSON.stringify(j));tasks=j.tasks||{};log=j.log||{};prog=j.prog||{};if(j.set){const c=set.cal;Object.assign(set,j.set);set.cal=c}
+    try{localStorage.setItem(LSS,JSON.stringify(set))}catch(e){}persist();index();applyTheme();render();syncReminders()},
+  due:()=>itemsOn(tod()).filter(it=>!doneE(it)).map(it=>it.t.name)};
 index();applyTheme();persist();render();syncReminders();maybeRecap();
 }
 </script>
+<script src="desktop.js"></script>
 </body>
 </html>
