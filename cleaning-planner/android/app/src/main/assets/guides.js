@@ -346,6 +346,23 @@
     ['dish', 'dishes'], ['kitchen', 'kitchen'], ['bath', 'bathroom'], ['toilet', 'bathroom'], ['shower', 'bathroom'], ['sheet', 'sheets'],
     ['bed', 'bedroom'], ['curtain', 'curtains'], ['filter', 'filter'], ['dryer', 'dryer'], ['hvac', 'hvac'], ['furnace', 'hvac'], ['a/c', 'hvac'],
     ['mow', 'mow'], ['lawn', 'mow'], ['rak', 'rake'], ['leaves', 'rake'], ['edg', 'edge'], ['bush', 'bushes'], ['hedge', 'bushes'], ['shrub', 'bushes'], ['dust', 'dust']];
+  /* Special tools that get a shop link: supply name -> search words. */
+  window.SHOP = {
+    'Microfiber cloth': 'microfiber cleaning cloths',
+    'Two microfiber cloths': 'microfiber glass cleaning cloths',
+    'Microfiber cloths': 'microfiber cleaning cloths',
+    'Extendable duster for high spots': 'extendable microfiber duster',
+    'Mop': 'spin mop and bucket',
+    'Crevice tool': 'vacuum crevice tool attachment',
+    'Toilet brush': 'toilet brush with holder',
+    'Dryer vent brush kit': 'dryer vent cleaning brush kit',
+    'Fin comb (optional)': 'ac condenser fin comb',
+    'New filter, same size as the old one': 'hvac furnace air filter',
+    'Hedge shears or trimmer': 'hedge shears',
+    'String trimmer': 'string trimmer',
+    'Leaf rake': 'leaf rake',
+    'Vacuum with brush attachment': 'vacuum dusting brush attachment'
+  };
   window.GUIDES = G;
   window.guideFor = t => {
     if (t && t.guide && G[t.guide]) return t.guide;

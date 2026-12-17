@@ -62,7 +62,12 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
-                return !req.getUrl().toString().startsWith("file:///android_asset/");
+                String url = req.getUrl().toString();
+                if (url.startsWith("file:///android_asset/")) return false;
+                if (url.startsWith("https://") || url.startsWith("http://")) {
+                    try { startActivity(new Intent(Intent.ACTION_VIEW, req.getUrl())); } catch (Exception ignored) { }
+                }
+                return true;
             }
         });
         if (saved != null) web.restoreState(saved);
@@ -72,6 +77,18 @@ public class MainActivity extends Activity {
             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
         }
         ReminderReceiver.schedule(this);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int code, String[] perms, int[] results) {
+        if (code == 2) {
+            boolean ok = results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED;
+            web.evaluateJavascript("window.onCalendarAccess&&window.onCalendarAccess(" + ok + ")", null);
+        }
+    }
+
+    private void js(String code) {
+        runOnUiThread(() -> web.evaluateJavascript(code, null));
     }
 
     @Override
@@ -118,6 +135,63 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void tap() {
             runOnUiThread(() -> web.performHapticFeedback(HapticFeedbackConstants.CONFIRM));
+        }
+
+        /** Share a text file (such as a .ics calendar) through the Android share sheet. */
+        @JavascriptInterface
+        public void shareFile(String name, String mime, String text) {
+            try {
+                String safe = name.replaceAll("[^A-Za-z0-9._-]", "_");
+                java.io.File dir = new java.io.File(getCacheDir(), "share");
+                dir.mkdirs();
+                java.io.File f = new java.io.File(dir, safe);
+                try (java.io.FileOutputStream out = new java.io.FileOutputStream(f)) {
+                    out.write(text.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                }
+                android.net.Uri uri = android.net.Uri.parse("content://app.cleaningplanner.files/" + safe);
+                Intent send = new Intent(Intent.ACTION_SEND);
+                send.setType(mime);
+                send.putExtra(Intent.EXTRA_STREAM, uri);
+                send.setClipData(android.content.ClipData.newRawUri(safe, uri));
+                send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                startActivity(Intent.createChooser(send, "Share calendar file"));
+            } catch (Exception e) {
+                js("window.onCalendarDone&&window.onCalendarDone(-1," + org.json.JSONObject.quote(String.valueOf(e.getMessage())) + ")");
+            }
+        }
+
+        /** "yes" if calendar access is granted, otherwise asks and answers via window.onCalendarAccess. */
+        @JavascriptInterface
+        public String calendarAccess() {
+            if (checkSelfPermission(Manifest.permission.WRITE_CALENDAR) == PackageManager.PERMISSION_GRANTED
+                    && checkSelfPermission(Manifest.permission.READ_CALENDAR) == PackageManager.PERMISSION_GRANTED) return "yes";
+            runOnUiThread(() -> requestPermissions(new String[]{Manifest.permission.WRITE_CALENDAR, Manifest.permission.READ_CALENDAR}, 2));
+            return "asking";
+        }
+
+        @JavascriptInterface
+        public String calendars() {
+            return CalendarSync.list(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public void exportEvents(long calendarId, String json) {
+            new Thread(() -> {
+                try {
+                    int n = CalendarSync.export(MainActivity.this, calendarId, json);
+                    js("window.onCalendarDone&&window.onCalendarDone(" + n + ",'')");
+                } catch (Exception e) {
+                    js("window.onCalendarDone&&window.onCalendarDone(-1," + org.json.JSONObject.quote(String.valueOf(e.getMessage())) + ")");
+                }
+            }).start();
+        }
+
+        @JavascriptInterface
+        public void removeEvents() {
+            new Thread(() -> {
+                int n = CalendarSync.removeAll(MainActivity.this);
+                js("window.onCalendarRemoved&&window.onCalendarRemoved(" + n + ")");
+            }).start();
         }
 
         @JavascriptInterface
