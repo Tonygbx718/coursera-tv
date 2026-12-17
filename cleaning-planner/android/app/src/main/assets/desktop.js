@@ -105,7 +105,8 @@
         (o[k] = o[k] || { kind: 'log', v: {} }).v[e.id] = e;
       }
       o.prog = { kind: 'prog', v: s.prog || {} };
-      const { cal, ...st } = s.set || {};
+      o.people = { kind: 'people', v: s.people || {} };
+      const { cal, who, ...st } = s.set || {};
       o.settings = { kind: 'set', v: st };
       return o;
     }
@@ -145,12 +146,13 @@
       }
       sent.clear();
       for (const id in remote) sent.set(id, JSON.stringify(remote[id]));
-      const s = { tasks: {}, log: {}, prog: {}, set: {} };
+      const s = { tasks: {}, log: {}, prog: {}, people: {}, set: {} };
       for (const d of Object.values(remote)) {
         if (!d || !d.v) continue;
         if (d.kind === 'task' && d.v.id) s.tasks[d.v.id] = d.v;
         else if (d.kind === 'log') Object.assign(s.log, d.v);
         else if (d.kind === 'prog') s.prog = d.v;
+        else if (d.kind === 'people') s.people = d.v;
         else if (d.kind === 'set') s.set = d.v;
       }
       const cur = CP.get();
