@@ -272,6 +272,34 @@ details .gv{background:var(--card)}
 .steps li::before{content:counter(s);width:28px;height:28px;border-radius:50%;background:var(--deep);color:var(--deepInk);display:grid;place-items:center;font-size:13px;font-weight:750}
 .glist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .glist button{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:16px;padding:10px;text-align:left;font-weight:650;font-size:14px;line-height:1.25;min-height:60px}
+/* welcome tour */
+#dTour{max-height:94vh}
+#dTour .sh{padding-bottom:18px}
+.tour{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -22px}
+.tour::-webkit-scrollbar{display:none}
+.tour:focus,.slide:focus{outline:none}
+.slide{flex:0 0 100%;scroll-snap-align:center;padding:4px 22px 0;display:flex;flex-direction:column;gap:12px}
+.slide h3{font-size:26px}
+.slide p{margin:0;font-size:16px;color:var(--mute);line-height:1.5;user-select:text}
+.slide p b{color:var(--ink)}
+.art{background:var(--bg);border-radius:24px;padding:18px;min-height:210px;display:flex;flex-direction:column;justify-content:center;gap:8px;pointer-events:none;position:relative;overflow:hidden}
+.art .card{box-shadow:0 1px 0 var(--line)}
+.art .mini,.art .crow{background:var(--card)}
+.art .big{font-size:56px;line-height:1;text-align:center}
+.art .script{font-size:44px;text-align:center;line-height:1}
+.art .note{background:var(--card);border-radius:16px;padding:12px 14px;display:flex;gap:12px;align-items:center;font-size:14px;box-shadow:0 6px 18px rgba(0,0,0,.08)}
+.art .note b{display:block;font-size:13px}
+.art .pills{display:flex;gap:8px;justify-content:center}
+.art .pills span{background:var(--card);border-radius:99px;padding:6px 14px;font-size:14px;font-weight:650}
+.art .pills span.on{background:var(--deep);color:var(--deepInk)}
+.art .grid7 .dy{height:34px}.art .grid7 .dy span{width:28px;height:28px;font-size:13px}
+.dots{display:flex;gap:6px;justify-content:center;padding:4px 0}
+.dots i{width:7px;height:7px;border-radius:9px;background:var(--line);transition:width .2s,background .2s}
+.dots i.on{width:22px;background:var(--ink)}
+.tnav{display:flex;gap:10px;align-items:center}
+.tnav .btn{flex:1}
+@keyframes wob{0%,100%{transform:rotate(-6deg) scale(1)}50%{transform:rotate(6deg) scale(1.08)}}
+.art .wob{display:inline-block;animation:wob 2.4s ease-in-out infinite}
 /* celebration */
 #fx{position:fixed;inset:0;pointer-events:none;z-index:30;display:none;place-items:center}
 #fx.on{display:grid}
@@ -361,9 +389,15 @@ details .gv{background:var(--card)}
 
 <dialog id="dItem"><div class="sh" id="itemBody"></div></dialog>
 <dialog id="dGuides"><div class="sh"><div class="grab"></div><h3>How-to guides</h3><p class="hint">Short animated guides for each kind of chore.</p><div class="glist" id="gList"></div></div></dialog>
+<dialog id="dTour" aria-label="How to use the app"><div class="sh"><div class="grab"></div>
+  <div class="tour" id="tour"></div>
+  <div class="dots" id="tDots" aria-hidden="true"></div>
+  <div class="tnav"><button class="btn ghost" id="tBack">Skip</button><button class="btn" id="tNext">Next</button></div>
+</div></dialog>
 <dialog id="dRecap"><div class="sh" id="recapBody"></div></dialog>
 
 <dialog id="dSet"><div class="sh"><div class="grab"></div><h3>Settings</h3>
+  <button class="btn ghost wide" data-act="tour">How to use the app</button>
   <label>Theme<div class="themes" id="themes"></div></label>
   <label class="switch"><span>Daily reminder</span><input type="checkbox" id="rOn"></label>
   <label>Reminder time<input type="time" id="rTime" value="08:00"></label>
@@ -626,7 +660,8 @@ function rPlan(){let h=header(plan==='week'?'This week':'Calendar',plan==='week'
 
 function rChores(){const all=sorted();let h=header('Chores',`${all.length} on your list`,'');
   h+=`<div class="gbars"><button class="gbar" data-act="chooser">${tile('rooms').replace('#c-rooms','#i-list')}<span class="tx"><b>Add chores</b><small>Recommended chores with suggested schedules</small></span><span class="chev">${ic('r')}</span></button>
-    <button class="gbar" data-act="guides">${tile('floors').replace('#c-floors','#i-book')}<span class="tx"><b>How-to guides</b><small>Animated step-by-step help</small></span><span class="chev">${ic('r')}</span></button></div>`;
+    <button class="gbar" data-act="guides">${tile('floors').replace('#c-floors','#i-book')}<span class="tx"><b>How-to guides</b><small>Animated step-by-step help</small></span><span class="chev">${ic('r')}</span></button>
+    <button class="gbar" data-act="tour">${tile('systems').replace('#c-systems','#i-home')}<span class="tx"><b>How to use the app</b><small>A quick tour of every feature</small></span><span class="chev">${ic('r')}</span></button></div>`;
   if(!all.length){$('#v-chores').innerHTML=h+emptyList('No chores yet.');return}
   h+=`<div class="chores">${CATS.map(c=>{const ts=all.filter(t=>cid(t.cat)===c.id);return ts.length?`<section><div class="sh2"><h2 class="plain">${c.name}</h2><small>${ts.length}</small></div>${ts.map(t=>{const n=nextUp(t);
     return `<div class="it" style="${cv(t.cat)}"><div class="card"><button class="cardrow" data-chore="${esc(t.id)}">${tile(t.cat)}<span class="tx"><span class="nm">${esc(t.name)}</span><span class="mt"><span>${every(t)}</span><span>${n?(n.over?'<span class="bad">Overdue</span>':'Next '+fD(n.date)):'Not scheduled'}</span>${(t.subs||[]).length?`<span>${t.subs.length} steps</span>`:''}</span></span><span class="chev">${ic('r')}</span></button></div></div>`}).join('')}</section>`:''}).join('')}</div>`;
@@ -706,6 +741,41 @@ function maybeRecap(){const m=tod().slice(0,7);if(set.recap===m)return;const pre
    <div class="sgrid">${es.sort((a,b)=>a.at<b.at?-1:1).map(e=>`<button data-stk="${esc(e.id)}">${esc(e.stk||'⭐')}</button>`).join('')}</div><button class="btn wide" data-close>Keep it up</button>`;
   setTimeout(()=>{$('#dRecap').showModal();celebrate('🏆')},400)}
 
+/* ---------- welcome tour ---------- */
+function tourSlides(){const okI=`<i>${ic('ok')}</i>`,row=(n,c,meta,sub,done)=>`<div class="it${done?' done':''}" style="${cv(c)};margin:0"><div class="card"><div class="cardrow" style="min-height:60px">${tile(c)}<span class="tx"><span class="nm">${n}</span><span class="mt"><span>${meta}</span></span></span>${sub?`<span class="stepsbtn open">${sub}${ic('r')}</span>`:''}</div></div></div>`;
+  const desk=!B;
+  return [
+  {t:'Welcome to your cleaning planner',d:'Plan every chore in your home, get a reminder when it’s due, and earn a sticker each time you finish one. Here’s a quick tour. It takes about a minute.',
+   a:`<div class="script">Hello!</div><div class="pills"><span style="${cv('rooms')}">${tile('rooms')}</span><span>${tile('floors')}</span><span>${tile('laundry')}</span><span>${tile('systems')}</span><span>${tile('yard')}</span></div>`},
+  {t:'1. Pick your chores',d:'Tap <b>+</b> and choose <b>Add chores from the list</b>. Each chore has a recommended schedule marked ★. Change any of them, pick a <b>start date</b>, and the next 12 months are planned for you. You can also create your own chores.',
+   a:`<div class="crow" style="${cv('systems')}"><span class="ck on">${okI}</span><span class="tx">Change air filters</span><span class="pills"><span>Every 3 months ★</span></span></div><div class="crow" style="${cv('rooms')}"><span class="ck on">${okI}</span><span class="tx">Bathrooms</span><span class="pills"><span>Weekly ★</span></span></div><div class="crow" style="${cv('yard')}"><span class="ck">${okI}</span><span class="tx">Mowing</span><span class="pills"><span>Weekly ★</span></span></div>`},
+  {t:'2. Check things off today',d:'The <b>Today</b> tab is your checklist. Tap the circle when a chore is done; the date and time are saved for you. Chores with steps show a counter like <b>2/8</b>. Open it to tick each step, and the chore completes when every step is done.',
+   a:`<div class="tl" style="padding-left:40px"><div class="it done" style="${cv('rooms')}"><span class="ck" style="left:-44px;top:8px"><i style="background:var(--c)">${ic('ok')}</i></span>${row('Kitchen','rooms','Done today ⭐','')}</div><div class="it" style="${cv('rooms')}"><span class="ck" style="left:-44px;top:8px">${okI}</span>${row('Bathrooms','rooms','Due today','2/8')}</div></div>`},
+  {t:'3. Earn stickers',d:'Every finished chore pops out a sticker with confetti. Open the <b>Stickers</b> tab (the star) to see this month’s sticker book and your full history.',
+   a:`<div class="big"><span class="wob">🌟</span></div><div class="sgrid" style="grid-template-columns:repeat(6,minmax(0,1fr))">${['⭐','😊','➕','🌈','🎉','🦄'].map(e=>`<button tabindex="-1" style="background:var(--card)">${e}</button>`).join('')}</div>`},
+  {t:'4. See the week or month',d:'The <b>calendar</b> tab switches between <b>Week</b> and <b>Month</b>. Tap any chore to open it: there you can <b>move</b> one date, <b>skip</b> it, or choose <b>Change the whole schedule</b>.',
+   a:`<div class="pills"><span>Week</span><span class="on">Month</span></div><div class="grid7">${Array.from({length:14},(_,i)=>`<span class="dy${i===8?' sel':''}${[1,3,4,8,10,12].includes(i)?' has':''}"><span>${i+10}</span><u>${[1,4,8,12].includes(i)?`<i style="${cv('rooms')}"></i><i style="${cv('yard')}"></i>`:''}</u></span>`).join('')}</div><div class="pills"><span>Move</span><span>Skip this one</span></div>`},
+  {t:'5. Get help with any chore',d:'Each chore has a <b>helpful hint</b>, and many have an animated <b>How to do it</b> guide with the supplies you need. Find all the guides on the <b>Chores</b> tab.',
+   a:`<div class="hintbox"><b>Helpful hint</b>Spray the tub first and let it soak while you clean everything else.</div><div class="chips" style="justify-content:center"><span>Microfiber cloth</span><a>Toilet brush <b>Shop</b></a></div>`},
+  {t:'6. Reminders and your calendar',d:desk?'Open <b>Settings</b> (the sliders button, top right) to set a daily reminder time and choose a theme. <b>Install as a desktop app</b> to get notifications, and use the calendar file to add your chores to Outlook or Google Calendar.':'Open <b>Settings</b> (the sliders button, top right) to set your daily reminder time and choose a theme. You can also add every chore to your <b>Google</b> or <b>Outlook</b> calendar.',
+   a:`<div class="note"><span class="tile" style="--c:var(--acc)">${ic('cal')}</span><span><b>Cleaning Planner</b>3 chores are due today: Kitchen, Dishes, Mowing</span></div><div class="note" style="margin-left:24px"><span class="tile" style="${cv('rooms')}">${ic('cal')}</span><span><b>Google Calendar</b>Change air filters · every 3 months</span></div>`},
+  {t:'You’re all set',d:Object.keys(tasks).length?'You can replay this tour any time from <b>Settings</b> or the <b>Chores</b> tab.':'Start by choosing your chores. You can replay this tour any time from <b>Settings</b> or the <b>Chores</b> tab.',
+   a:`<div class="big"><span class="wob">✨</span></div><div class="script">Happy cleaning</div>`}]}
+let tI=0;
+function openTour(){const S=tourSlides();
+  $('#tour').innerHTML=S.map((x,i)=>`<section class="slide" aria-roledescription="slide" aria-label="${i+1} of ${S.length}"><div class="art" aria-hidden="true">${x.a}</div><h3>${x.t}</h3><p>${x.d}</p></section>`).join('');
+  $('#tDots').innerHTML=S.map(()=>'<i></i>').join('');tI=0;tourUI();$('#dTour').showModal();$('#tour').scrollLeft=0}
+function tourUI(){const n=$('#tour').children.length,last=tI===n-1;
+  document.querySelectorAll('#tDots i').forEach((d,i)=>d.classList.toggle('on',i===tI));
+  $('#tBack').textContent=tI?'Back':'Skip';$('#tNext').textContent=last?(Object.keys(tasks).length?'Got it':'Let’s start'):'Next'}
+function tourGo(i){const T=$('#tour');if(!T.children[i])return;tI=i;tourUI();T.scrollTo({left:i*T.clientWidth,behavior:still()?'auto':'smooth'})}
+function tourDone(){set.tour=true;saveSet();$('#dTour').close()}
+$('#tour').addEventListener('scroll',()=>{const w=$('#tour').clientWidth;if(!w)return;const i=Math.round($('#tour').scrollLeft/w);if(i!==tI){tI=i;tourUI()}},{passive:true});
+$('#tNext').onclick=()=>{const n=$('#tour').children.length;if(tI<n-1)tourGo(tI+1);else{tourDone();if(!Object.keys(tasks).length)openChooser()}};
+$('#tBack').onclick=()=>tI?tourGo(tI-1):tourDone();
+$('#dTour').addEventListener('close',()=>{if(!set.tour){set.tour=true;saveSet()}});
+$('#dTour').addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();$('#tNext').click()}else if(e.key==='ArrowLeft'&&tI){e.preventDefault();tourGo(tI-1)}});
+
 /* ---------- settings ---------- */
 const THEMES=[{id:'linen',name:'Linen',sw:'#262623',bg:'#f2efe9'},{id:'sage',name:'Sage',sw:'#2f4b3d',bg:'#f1ece0'},{id:'lavender',name:'Lavender',sw:'#5c67ad',bg:'#e3e6f6'},{id:'blush',name:'Blush',sw:'#b2557f',bg:'#f7eef0'}];
 function applyTheme(){document.documentElement.dataset.th=set.theme;
@@ -756,7 +826,8 @@ function act(a){const it=curIt();
   else if(a==='calphone')calPhone()
   else if(a==='calics')calIcs()
   else if(a==='calremove'){if(B&&B.removeEvents)B.removeEvents()}
-  else if(a==='today'){tab='day';render()}}
+  else if(a==='today'){tab='day';render()}
+  else if(a==='tour'){document.querySelectorAll('dialog[open]').forEach(d=>d.close());openTour()}}
 $('#fab').onclick=()=>{$('#aOneS').textContent='Add a chore just once, on '+(sel===tod()?'today':fD(sel,{weekday:'long',month:'short',day:'numeric'}));$('#dAdd').showModal()};
 $('#toastU').onclick=()=>{undoFn&&undoFn();undoFn=null;$('#toast').style.display='none'};
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));
@@ -787,7 +858,8 @@ window.CP={onSave:null,download:null,toast,
   load(j){j=JSON.parse(JSON.stringify(j));tasks=j.tasks||{};log=j.log||{};prog=j.prog||{};if(j.set){const c=set.cal;Object.assign(set,j.set);set.cal=c}
     try{localStorage.setItem(LSS,JSON.stringify(set))}catch(e){}persist();index();applyTheme();render();syncReminders()},
   due:()=>itemsOn(tod()).filter(it=>!doneE(it)).map(it=>it.t.name)};
-index();applyTheme();persist();render();syncReminders();maybeRecap();
+index();applyTheme();persist();render();syncReminders();
+if(!set.tour&&!Object.keys(tasks).length)setTimeout(openTour,250);else maybeRecap();
 }
 </script>
 <script src="desktop.js"></script>
