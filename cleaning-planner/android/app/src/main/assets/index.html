@@ -318,6 +318,8 @@ details .gv{background:var(--card)}
 .book .bonus{margin-top:18px;padding-top:16px;border-top:1px dashed var(--line)}
 .book .bonus h3{margin:0;font-size:16px;font-weight:750}.book .bonus p{margin:2px 0 10px;font-size:13px;color:var(--mute)}
 @media (prefers-reduced-motion:reduce){#fx .cheer{animation:none}}
+.kidb{border-radius:99px;padding:6px 12px;font-size:13px;font-weight:700;background:var(--card);color:var(--mute);border:1.5px solid var(--line);white-space:nowrap}
+.kidb.on{background:var(--deep);color:var(--deepInk);border-color:var(--deep)}
 /* family */
 .whot{display:inline-flex;align-items:center;gap:3px;background:var(--soft);color:var(--ink);border-radius:99px;padding:0 8px 0 5px;font-weight:650;font-size:12px;line-height:20px}
 .mini .whot{padding:0 5px;margin-left:4px;vertical-align:1px}
@@ -442,7 +444,7 @@ details .gv{background:var(--card)}
   <p class="hint" id="eWarn"></p>
   <h4>Steps (subtasks)</h4><div class="subed" id="eSubs"></div>
   <div class="addrow"><input id="eSubIn" placeholder="Add a step" maxlength="60" autocomplete="off"><button type="button" class="btn ghost sm" id="eSubAdd">Add</button></div>
-  <h4>Sticker</h4><p class="hint" style="margin-top:-6px">Earned each time this chore is done. Pick a picture or emoji, or type your own.</p>
+  <h4>Sticker</h4><p class="hint" style="margin-top:-6px" id="eStkH">Earned each time this chore is done. Pick one, or type your own emoji.</p>
   <div class="stpick" id="eStk" role="group" aria-label="Sticker"></div>
   <div class="addrow"><input id="eStkIn" placeholder="Or type an emoji" maxlength="8" autocomplete="off" aria-label="Your own sticker emoji"><button type="button" class="btn ghost sm" id="eStkUse">Use</button></div>
   <label>Helpful hint<textarea id="eHint" maxlength="300" placeholder="A tip for doing it well"></textarea></label>
@@ -473,7 +475,7 @@ details .gv{background:var(--card)}
   <h4>Sync phone and computer</h4>
   <div id="syncBox" class="syncbox"></div>
   <h4>Family</h4>
-  <p class="hint">Add the people who share the chores, then pick who does each chore when you edit it. Each person can tap their name at the top of the app to see just their chores and stickers. Tap an animal to change it.</p>
+  <p class="hint">Add the people who share the chores, then pick who does each chore when you edit it. Each person can tap their name at the top of the app to see just their chores and stickers. Tap an animal to change it. Turn on <b>Kid</b> for children: their chores earn picture stickers with cheers, and a character sticker when the day is done.</p>
   <div class="subed" id="famList"></div>
   <div class="addrow"><input id="famIn" placeholder="Name, like Mia" maxlength="24" autocomplete="off" aria-label="New person’s name"><button type="button" class="btn ghost sm" id="famAdd">Add</button></div>
   <h4>Outlook and Google Calendar</h4>
@@ -553,9 +555,12 @@ const isArt=s=>typeof s==='string'&&s.startsWith('art:');
 const artSrc=s=>'stickers/'+encodeURIComponent(String(s).replace(/^art:/,''))+'.webp';
 const stkT=s=>isArt(s)?'':(s||'');
 const stkI=s=>isArt(s)?`<img class="stki" src="${artSrc(s)}" alt="">`:esc(s||'');
-const STKD={kitchen:'🍳',bathroom:'art:bathroom',bedroom:'🛌',dishes:'art:dishes',mirror:'art:mirror',trash:'🗑️',fridge:'🧊',windows:'🪟',vacuum:'🌀',sweep:'art:sweep',mop:'art:mop',dust:'🪶',baseboards:'🧽',sheets:'🛏️',curtains:'🎐',filter:'🌬️',dryer:'👕',hvac:'❄️',mow:'🌱',rake:'🍂',edge:'✂️',bushes:'🌳',gutters:'🏠',snow:'☃️',faucets:'🚰',grill:'🍔',garden:'🌻'};
-const STKW=[[/dish/,'art:dishes'],[/mirror/,'art:mirror'],[/\bmop/,'art:mop'],[/sweep/,'art:sweep'],[/tub/,'art:bathtub'],[/bathroom/,'art:bathroom'],[/laund|wash clothes|fold/,'🧺'],[/trash|garbage|bin|recycl/,'🗑️'],[/plant|water/,'🪴'],[/dog|puppy/,'🐶'],[/cat\b|litter/,'🐱'],[/fish|aquarium|tank/,'🐠'],[/car\b|car |vehicle/,'🚗'],[/toy/,'🧸'],[/homework|book|read/,'📚'],[/fridge|freezer/,'🧊'],[/window/,'🪟'],[/grill|bbq/,'🍔'],[/garden|weed/,'🌻'],[/snow|ice/,'☃️'],[/pool/,'🏊'],[/bed\b|make.*bed/,'🛏️'],[/cook|meal|dinner/,'🍲'],[/shop|grocer/,'🛒'],[/mail/,'📬'],[/sink|tub|bath|shower|toilet/,'🛁'],[/floor/,'🧽']];
-const STKG={mop:'art:mop',sweep:'art:sweep',vacuum:'🌀',dust:'🪶',mirror:'art:mirror',dishes:'art:dishes',kitchen:'🍳',bathroom:'art:bathroom',bedroom:'🛌',sheets:'🛏️',curtains:'🎐',filter:'🌬️',dryer:'👕',hvac:'❄️',mow:'🌱',rake:'🍂',edge:'✂️',bushes:'🌳'};
+const STKD={kitchen:'🍳',bathroom:'🛁',bedroom:'🛌',dishes:'🍽️',mirror:'🪞',trash:'🗑️',fridge:'🧊',windows:'🪟',vacuum:'🌀',sweep:'🧹',mop:'🪣',dust:'🪶',baseboards:'🧽',sheets:'🛏️',curtains:'🎐',filter:'🌬️',dryer:'👕',hvac:'❄️',mow:'🌱',rake:'🍂',edge:'✂️',bushes:'🌳',gutters:'🏠',snow:'☃️',faucets:'🚰',grill:'🍔',garden:'🌻'};
+/* kids mode: chores for a family member marked as a kid earn picture stickers */
+const KIDA={dishes:'art:dishes',sweep:'art:sweep',mop:'art:mop',bathroom:'art:bathroom',mirror:'art:mirror'};
+const KIDW=[[/dish/,'art:dishes'],[/mirror/,'art:mirror'],[/\bmop/,'art:mop'],[/sweep/,'art:sweep'],[/tub/,'art:bathtub'],[/bathroom/,'art:bathroom']];
+const STKW=[[/dish/,'🍽️'],[/mirror/,'🪞'],[/\bmop/,'🪣'],[/sweep/,'🧹'],[/laund|wash clothes|fold/,'🧺'],[/trash|garbage|bin|recycl/,'🗑️'],[/plant|water/,'🪴'],[/dog|puppy/,'🐶'],[/cat\b|litter/,'🐱'],[/fish|aquarium|tank/,'🐠'],[/car\b|car |vehicle/,'🚗'],[/toy/,'🧸'],[/homework|book|read/,'📚'],[/fridge|freezer/,'🧊'],[/window/,'🪟'],[/grill|bbq/,'🍔'],[/garden|weed/,'🌻'],[/snow|ice/,'☃️'],[/pool/,'🏊'],[/bed\b|make.*bed/,'🛏️'],[/cook|meal|dinner/,'🍲'],[/shop|grocer/,'🛒'],[/mail/,'📬'],[/sink|tub|bath|shower|toilet/,'🛁'],[/floor/,'🧽']];
+const STKG={mop:'🪣',sweep:'🧹',vacuum:'🌀',dust:'🪶',mirror:'🪞',dishes:'🍽️',kitchen:'🍳',bathroom:'🛁',bedroom:'🛌',sheets:'🛏️',curtains:'🎐',filter:'🌬️',dryer:'👕',hvac:'❄️',mow:'🌱',rake:'🍂',edge:'✂️',bushes:'🌳'};
 const STKPAL=['🍳','🍽️','🛁','🚽','🪞','🛌','🛏️','🧸','🧹','🪣','🌀','🪶','🧽','🧴','🧺','👕','🎐','🪟','🌬️','❄️','🔥','🗑️','🧊','🪴','🌱','🍂','🌳','✂️','🌻','☃️','🚰','🍔','🐶','🐱','🐠','🚗','📚','🛒','📬','⭐']
 const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const LS='cleaning-planner-v1',LSS='cleaning-planner-settings';
@@ -646,22 +651,28 @@ function itemsOn(s){const T=tod(),out=[],seen=new Set();
 function rangeMap(from,to){const m={};for(const t of mineT())for(const it of series(t,from,to))(m[it.date]=m[it.date]||[]).push(it);return m}
 
 /* ---------- actions ---------- */
-function stkOf(t){if(t.stk)return t.stk;if(t.ck&&STKD[t.ck])return STKD[t.ck];const n=String(t.name||'').toLowerCase();for(const [re,e] of STKW)if(re.test(n))return e;const g=window.guideFor?window.guideFor(t):'';return STKG[g]||'⭐'}
+const isKid=who=>!!(who&&people[who]&&people[who].kid);
+const ADULTWIN=['🏆','🥇','🏅','🎖️','👑','💎','🌟'];
+function stkOf(t){const kid=isKid(t.who),n=String(t.name||'').toLowerCase(),g=window.guideFor?window.guideFor(t):'';
+  if(t.stk&&(kid||!isArt(t.stk)))return t.stk;
+  if(kid){if(t.ck&&KIDA[t.ck])return KIDA[t.ck];for(const [re,e] of KIDW)if(re.test(n))return e;if(KIDA[g])return KIDA[g]}
+  if(t.ck&&STKD[t.ck])return STKD[t.ck];for(const [re,e] of STKW)if(re.test(n))return e;return STKG[g]||'⭐'}
 const stkCat=e=>cid((tasks[e.task]&&tasks[e.task].cat)||'other');
 const badge=(e,cat,cls,name)=>isArt(e)&&cls==='g'?`<span class="stkr artbg" style="background-image:url('${artSrc(e)}')"></span>`:isArt(e)?`<span class="stkr art${cls?' '+cls:''}"><img src="${artSrc(e)}" alt="" draggable="false"></span>`
   :`<span class="stkr${cls?' '+cls:''}" style="${cv(cat)}"><i>${esc(e)}</i>${name?`<b class="rib">${esc(name)}</b>`:''}</span>`;
 /* achievement stickers: finish every chore due today (per person) and one character sticker joins the book, once a day */
 const bonusKey=(day,who)=>'★'+day+'|'+(who||'');
-const bonuses=()=>Object.entries(prog).filter(([k,v])=>k[0]==='★'&&v&&v.art).map(([k,v])=>({k,day:k.slice(1,11),who:k.slice(12),...v}));
+const bonuses=()=>Object.entries(prog).filter(([k,v])=>k[0]==='★'&&v&&(v.stk||v.art)).map(([k,v])=>({k,day:k.slice(1,11),who:k.slice(12),...v,stk:v.stk||'art:'+v.art}));
 function dayLeft(who){const T=tod();let n=0;for(const t of sorted()){if((t.who||'')!==who)continue;const o=overdue(t);if(o&&!doneE(o))n++;for(const x of series(t,T,T))if(!doneE(x)&&!(o&&o.occ===x.occ))n++}return n}
 function maybeBonus(who){const T=tod(),k=bonusKey(T,who);if(prog[k]||dayLeft(who))return null;
-  const have=new Set(bonuses().filter(b=>b.who===who&&b.day.slice(0,7)===T.slice(0,7)).map(b=>b.art)),pool=KIDS.filter(a=>!have.has(a));
-  const art=(pool.length?pool:KIDS)[Math.floor(Math.random()*(pool.length||KIDS.length))];prog[k]={art,at:new Date().toISOString()};return k}
+  const list=isKid(who)?KIDS.map(a=>'art:'+a):ADULTWIN,have=new Set(bonuses().filter(b=>b.who===who&&b.day.slice(0,7)===T.slice(0,7)).map(b=>b.stk)),pool=list.filter(a=>!have.has(a));
+  const stk=(pool.length?pool:list)[Math.floor(Math.random()*(pool.length||list.length))];prog[k]={stk,at:new Date().toISOString()};return k}
 function complete(it){const now=new Date(),stk=stkOf(it.t);
   const e={id:uid(),task:it.t.id,name:it.t.name,at:now.toISOString(),day:ymd(now),occ:it.occ,date:it.date,stk,who:it.t.who||''},pp=pOf(it.t);
   log[e.id]=e;index();const bk=maybeBonus(it.t.who&&people[it.t.who]?it.t.who:'');save();
-  celebrate(stk,it.t.cat,pp?`${pp.name} finished ${it.t.name}!`:'',it.t.name);try{B&&B.tap()}catch(x){}
-  if(bk)setTimeout(()=>celebrate('art:'+prog[bk].art,'',pp?`${pp.name} finished every chore today! Achievement unlocked`:'Every chore done today! Achievement unlocked','',CHEERS[2]),2500);
+  const kid=isKid(it.t.who);
+  celebrate(stk,it.t.cat,pp?`${pp.name} finished ${it.t.name}!`:(kid||isArt(stk)?'':`${it.t.name} done!`),it.t.name,kid?'':'none');try{B&&B.tap()}catch(x){}
+  if(bk)setTimeout(()=>celebrate(prog[bk].stk,'systems',pp?`${pp.name} finished every chore today! Achievement unlocked`:'Every chore done today! Achievement unlocked','',kid?CHEERS[2]:'none'),2500);
   const st=stkT(stk);toast(pp?`${st} Nice work, ${pp.name}! ${it.t.name} done`.trim():`${st} ${it.t.name} done at ${timeStr(e.at)}`.trim(),()=>{delete log[e.id];if(bk)delete prog[bk];save()})}
 function uncomplete(it){const hits=Object.values(log).filter(e=>e.task===it.t.id&&(e.occ===it.occ||(!e.occ&&(e.date||e.day)===it.date)));
   hits.forEach(e=>delete log[e.id]);{const bk=bonusKey(tod(),it.t.who&&people[it.t.who]?it.t.who:'');if(prog[bk]&&hits.some(e=>e.day===tod()))delete prog[bk]}save();if(hits.length)toast(`${it.t.name} unticked`,()=>{hits.forEach(e=>log[e.id]=e);save()})}
@@ -675,9 +686,9 @@ function toast(m,u){undoFn=u;$('#toastU').style.display=u?'':'none';$('#toastT')
 
 /* ---------- celebration ---------- */
 const still=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
-function celebrate(stk,cat,label,name,cheer){const fx=$('#fx'),art=isArt(stk);cheer=cheer||CHEERS[Math.floor(Math.random()*CHEERS.length)];
+function celebrate(stk,cat,label,name,cheer){const fx=$('#fx'),art=isArt(stk);cheer=cheer==='none'?'':cheer||CHEERS[Math.floor(Math.random()*CHEERS.length)];
   fx.innerHTML=`<div class="ring" style="${cv(cat||'other')}"></div>`+Array.from({length:12},(_,i)=>`<span class="bu" style="--a:${i*30}deg;--d:-${130+Math.random()*80}px;animation-delay:${Math.random()*.08}s;font-size:${i%2?22:32}px">${i%3===2?'✨':i%3===1?'⭐':art?`<img src="${artSrc(stk)}" alt="">`:esc(stk)}</span>`).join('')
-    +`<div class="big">${badge(stk,cat||'other','xl',art?'':name)}<img class="cheer" src="${artSrc(cheer)}" alt="">${label?`<b class="lbl">${esc(label)}</b>`:''}</div>`;
+    +`<div class="big">${badge(stk,cat||'other','xl',art||label?'':name)}${cheer?`<img class="cheer" src="${artSrc(cheer)}" alt="">`:''}${label?`<b class="lbl">${esc(label)}</b>`:''}</div>`;
   fx.classList.remove('on');void fx.offsetWidth;fx.classList.add('on');clearTimeout(celebrate.t);celebrate.t=setTimeout(()=>fx.classList.remove('on'),2400);
   if(!still())confetti()}
 function confetti(){const cv=$('#cf'),dpr=window.devicePixelRatio||1,W=innerWidth,H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cv.style.display='block';
@@ -806,7 +817,7 @@ function rStickers(){const [y,m]=stM.split('-').map(Number),L=Object.values(log)
   h+=`<div class="book"><div class="top"><h2 class="script">${MON[m-1]}</h2><div class="nav2"><button data-stm="-1" aria-label="Previous month">${ic('l')}</button><span style="min-width:0">${y}</span><button data-stm="1" aria-label="Next month">${ic('r')}</button></div></div>
     <div class="cnt"><b>${mine.length}</b> sticker${mine.length===1?'':'s'} earned${bon.length?` · <b>${bon.length}</b> achievement${bon.length===1?'':'s'}`:''}</div>
     <div class="sgrid">${mine.map(e=>`<button data-stk="${esc(e.id)}" aria-label="${esc(tasks[e.task]?.name||e.name)} sticker">${badge(e.stk||'⭐',stkCat(e),'g')}</button>`).join('')}${stM===T.slice(0,7)?'<button class="slot" aria-label="Your next sticker" data-act="today"></button>':''}</div>
-    <div class="bonus"><h3>Achievements</h3><p>Finish every chore due in a day to unlock one surprise achievement sticker.</p>${bon.length?`<div class="sgrid">${bon.map(b=>`<button data-bon="${esc(b.k)}" aria-label="Achievement, ${esc(fD(b.day))}">${badge('art:'+b.art,'','g')}</button>`).join('')}</div>`:''}</div></div>`;
+    <div class="bonus"><h3>Achievements</h3><p>Finish every chore due in a day to unlock one surprise achievement sticker.</p>${bon.length?`<div class="sgrid">${bon.map(b=>`<button data-bon="${esc(b.k)}" aria-label="Achievement, ${esc(fD(b.day))}">${badge(b.stk,'systems','g')}</button>`).join('')}</div>`:''}</div></div>`;
   h+=`<div class="stats"><div><b>${L.filter(e=>e.day===T&&visLog(e)).length}</b><small>today</small></div><div><b>${L.filter(e=>e.day>=weekStart(T)&&visLog(e)).length}</b><small>this week</small></div><div><b>${streak()}</b><small>day streak</small></div></div>`;
   const used=sorted().filter(t=>mine.some(e=>e.task===t.id));if(hFilter&&!used.some(t=>t.id===hFilter))hFilter='';
   h+=`<div class="sh2"><h2 class="plain">History</h2><small>${MON[m-1]}</small></div><div class="filt"><button data-hf="" class="${hFilter?'':'on'}">All</button>${used.map(t=>`<button data-hf="${esc(t.id)}" class="${hFilter===t.id?'on':''}">${esc(t.name)}</button>`).join('')}</div>`;
@@ -847,8 +858,9 @@ function openEdit(id,draft){const t=id?tasks[id]:(draft||{name:'',cat:'rooms',n:
   $('#eDel').style.visibility=id?'visible':'hidden';drawEdit();$('#dEdit').showModal()}
 function drawEdit(){const ck=edit.ck&&CATALOG.find(c=>c.k===edit.ck),rec=edit.rec||(ck&&ck.cad),key=({day:'d',week:'w',month:'m'}[edit.unit])+edit.n;
   $('#eWho').innerHTML=[['','Anyone',''],...plist().map(p=>[p.id,p.name,p.av])].map(([k,l,a])=>`<button type="button" data-ewho="${esc(k||'none')}" class="${(edit.who||'')===k?'on':''}">${a?`<span class="av">${esc(a)}</span> `:''}${esc(l)}</button>`).join('');
-  {const def=stkOf({...edit,stk:'',name:$('#eName').value}),cur=edit.stk||def,pal=[...new Set([def,cur,...ARTC.map(a=>'art:'+a),...KIDS.map(a=>'art:'+a),...STKPAL])];
+  {const def=stkOf({...edit,stk:'',name:$('#eName').value}),cur=(isKid(edit.who)||!isArt(edit.stk))&&edit.stk||def,kid=isKid(edit.who),pal=[...new Set([def,cur,...(kid?[...ARTC,...KIDS].map(a=>'art:'+a):[]),...STKPAL])].filter(e=>kid||!isArt(e));
    $('#eStk').innerHTML=pal.map(e=>`<button type="button" data-estk="${esc(e)}" class="${e===cur?'on':''}" aria-label="Sticker ${esc(e.replace(/^art:/,''))}${e===def?' (suggested)':''}">${badge(e,edit.cat,'g')}</button>`).join('')}
+  $('#eStkH').textContent=isKid(edit.who)?'Kids mode: picture stickers for this chore. Pick one, or type your own emoji.':'Earned each time this chore is done. Pick one, or type your own emoji. Assign the chore to a kid for picture stickers.';
   $('#eCat').innerHTML=CATS.map(c=>`<button type="button" style="${cv(c.id)}" data-ecat="${c.id}" class="${c.id===cid(edit.cat)?'on':''}">${tile(c.id)}${c.name}</button>`).join('');
   $('#eCad').innerHTML=CAD.map(([k,l])=>`<button type="button" data-ecad="${k}" class="${k===key?'on':''}${k===rec?' rec':''}">${l}</button>`).join('');
   const t={n:edit.n,unit:edit.unit,start:$('#eStart').value||tod(),months:edit.months},T=tod(),list=[],M=edit.months,all=!M.length;
@@ -881,7 +893,7 @@ function maybeRecap(){const m=tod().slice(0,7);if(set.recap===m)return;const pre
   const [y,mo]=prev.split('-').map(Number);
   $('#recapBody').innerHTML=`<div class="grab"></div><h3><span class="script" style="font-size:44px">${MON[mo-1]}</span><br>You earned ${es.length} sticker${es.length===1?'':'s'}!</h3>
    <div class="sgrid">${es.sort((a,b)=>a.at<b.at?-1:1).map(e=>`<button data-stk="${esc(e.id)}" aria-label="${esc(tasks[e.task]?.name||e.name)} sticker">${badge(e.stk||'⭐',stkCat(e),'g')}</button>`).join('')}</div><button class="btn wide" data-close>Keep it up</button>`;
-  setTimeout(()=>{$('#dRecap').showModal();celebrate('🏆','systems',`${es.length} stickers in ${MON[mo-1]}!`)},400)}
+  setTimeout(()=>{$('#dRecap').showModal();celebrate('🏆','systems',`${es.length} stickers in ${MON[mo-1]}!`,'','none')},400)}
 
 /* ---------- welcome tour ---------- */
 function tourSlides(){const okI=`<i>${ic('ok')}</i>`,row=(n,c,meta,sub,done)=>`<div class="it${done?' done':''}" style="${cv(c)};margin:0"><div class="card"><div class="cardrow" style="min-height:60px">${tile(c)}<span class="tx"><span class="nm">${n}</span><span class="mt"><span>${meta}</span></span></span>${sub?`<span class="stepsbtn open">${sub}${ic('r')}</span>`:''}</div></div></div>`;
@@ -893,8 +905,8 @@ function tourSlides(){const okI=`<i>${ic('ok')}</i>`,row=(n,c,meta,sub,done)=>`<
    a:`<div class="crow" style="${cv('systems')}"><span class="ck on">${okI}</span><span class="tx">Change air filters</span><span class="pills"><span>Every 3 months ★</span></span></div><div class="crow" style="${cv('rooms')}"><span class="ck on">${okI}</span><span class="tx">Bathrooms</span><span class="pills"><span>Weekly ★</span></span></div><div class="crow" style="${cv('yard')}"><span class="ck">${okI}</span><span class="tx">Mowing</span><span class="pills"><span>Weekly ★</span></span></div>`},
   {t:'2. Check things off today',d:'The <b>Today</b> tab is your checklist. Tap the circle when a chore is done; the date and time are saved for you. If you share chores with family, tap your name at the top to see just yours. Chores with steps show a counter like <b>2/8</b>. Open it to tick each step, and the chore completes when every step is done.',
    a:`<div class="tl" style="padding-left:40px"><div class="it done" style="${cv('rooms')}"><span class="ck" style="left:-44px;top:8px"><i style="background:var(--c)">${ic('ok')}</i></span>${row('Kitchen','rooms','Done today ⭐','')}</div><div class="it" style="${cv('rooms')}"><span class="ck" style="left:-44px;top:8px">${okI}</span>${row('Bathrooms','rooms','Due today','2/8')}</div></div>`},
-  {t:'3. Earn stickers',d:'Every chore has its own sticker: 🍽️ for dishes, 🌱 for mowing, 🍂 for raking. Finish a chore and its sticker pops onto the screen with confetti. Finish every chore for the day to unlock an achievement sticker. Open the <b>Stickers</b> tab (the star) to see this month’s sticker book and your full history.',
-   a:`<div class="big"><span class="wob">${badge('art:dishes','','xl')}</span></div><div class="sgrid" style="grid-template-columns:repeat(6,minmax(0,1fr))">${[['art:sweep',''],['art:mop',''],['art:mirror',''],['🌱','yard'],['🍂','yard'],['art:rocket','']].map(([e,c])=>`<button tabindex="-1">${badge(e,c,'g')}</button>`).join('')}</div>`},
+  {t:'3. Earn stickers',d:'Every chore has its own sticker: 🍽️ for dishes, 🌱 for mowing, 🍂 for raking. Finish a chore and its sticker pops onto the screen with confetti. Finish every chore for the day to unlock an achievement sticker. Mark a family member as a kid in Settings and they get picture stickers. Open the <b>Stickers</b> tab (the star) to see this month’s sticker book and your full history.',
+   a:`<div class="big"><span class="wob">${badge('🌱','yard','xl')}</span></div><div class="sgrid" style="grid-template-columns:repeat(6,minmax(0,1fr))">${[['🍽️','rooms'],['🛁','rooms'],['🧹','floors'],['🛏️','laundry'],['🌬️','systems'],['🍂','yard']].map(([e,c])=>`<button tabindex="-1">${badge(e,c,'g')}</button>`).join('')}</div>`},
   {t:'4. See the week or month',d:'The <b>calendar</b> tab switches between <b>Week</b> and <b>Month</b>. Tap any chore to open it: there you can <b>move</b> one date, <b>skip</b> it, or choose <b>Change the whole schedule</b>.',
    a:`<div class="pills"><span>Week</span><span class="on">Month</span></div><div class="grid7">${Array.from({length:14},(_,i)=>`<span class="dy${i===8?' sel':''}${[1,3,4,8,10,12].includes(i)?' has':''}"><span>${i+10}</span><u>${[1,4,8,12].includes(i)?`<i style="${cv('rooms')}"></i><i style="${cv('yard')}"></i>`:''}</u></span>`).join('')}</div><div class="pills"><span>Move</span><span>Skip this one</span></div>`},
   {t:'5. Get help with any chore',d:'Each chore has a <b>helpful hint</b>, and many have an animated <b>How to do it</b> guide with the supplies you need. Find all the guides on the <b>Chores</b> tab.',
@@ -925,7 +937,7 @@ function applyTheme(){document.documentElement.dataset.th=set.theme;
 function addPerson(name){name=String(name||'').trim().slice(0,24);if(!name)return null;
   const ex=plist().find(p=>p.name.toLowerCase()===name.toLowerCase());if(ex)return ex;
   const used=new Set(plist().map(p=>p.av)),id=uid(),p={id,name,av:AV.find(a=>!used.has(a))||AV[plist().length%AV.length]};people[id]=p;persist();return p}
-function drawFam(){$('#famList').innerHTML=plist().length?plist().map(p=>`<div><button type="button" class="avb" data-pav="${esc(p.id)}" aria-label="Change ${esc(p.name)}’s animal">${esc(p.av)}</button><span>${esc(p.name)}<small> · ${Object.values(tasks).filter(t=>t.who===p.id).length} chores</small></span><button type="button" class="x" data-prm="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">${ic('x')}</button></div>`).join(''):'<p class="hint">No one added yet.</p>'}
+function drawFam(){$('#famList').innerHTML=plist().length?plist().map(p=>`<div><button type="button" class="avb" data-pav="${esc(p.id)}" aria-label="Change ${esc(p.name)}’s animal">${esc(p.av)}</button><span>${esc(p.name)}<small> · ${Object.values(tasks).filter(t=>t.who===p.id).length} chores</small></span><button type="button" class="kidb${p.kid?' on':''}" data-pkid="${esc(p.id)}" aria-pressed="${p.kid?'true':'false'}" aria-label="Kids mode for ${esc(p.name)}">${p.kid?'Kid ✓':'Kid'}</button><button type="button" class="x" data-prm="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">${ic('x')}</button></div>`).join(''):'<p class="hint">No one added yet.</p>'}
 function openSettings(){drawFam();$('#rOn').checked=!!set.on;$('#rTime').value=set.time;$('#impTx').value='';$('#calList').innerHTML='';syncCalBtn();
   $('#themes').innerHTML=THEMES.map(t=>`<button type="button" data-theme="${t.id}" class="${set.theme===t.id?'on':''}"><i style="background:linear-gradient(135deg,${t.bg} 50%,${t.sw} 50%);box-shadow:0 0 0 1px rgba(0,0,0,.08)"></i>${t.name}</button>`).join('');
   $('#dSet').showModal()}
@@ -945,7 +957,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
   else if(D.wk){wk=plus(wk,+D.wk);rPlan()}
   else if(D.mo){view.setMonth(view.getMonth()+(+D.mo));rPlan()}
   else if(D.stm){stM=monthAdd(stM+'-01',+D.stm).slice(0,7);rStickers()}
-  else if(D.bon){const b=bonuses().find(x=>x.k===D.bon);if(b)celebrate('art:'+b.art,'',`Achievement · ${fD(b.day,{weekday:'short',month:'short',day:'numeric'})}${people[b.who]?' · '+people[b.who].name:''}`,'',CHEERS[2])}
+  else if(D.bon){const b=bonuses().find(x=>x.k===D.bon);if(b)celebrate(b.stk,'systems',`Achievement · ${fD(b.day,{weekday:'short',month:'short',day:'numeric'})}${people[b.who]?' · '+people[b.who].name:''}`,'',isKid(b.who)?CHEERS[2]:'none')}
   else if(D.stk){const e=log[D.stk];if(e)toast(`${stkT(e.stk)} ${tasks[e.task]?.name||e.name} · ${fD(e.day,{weekday:'short',month:'short',day:'numeric'})}, ${timeStr(e.at)}`,null)}
   else if(D.rm){const e=log[D.rm];delete log[D.rm];save();toast('Sticker removed',()=>{log[e.id]=e;save()})}
   else if(D.hf!==undefined){hFilter=D.hf;rStickers()}
@@ -956,6 +968,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
   else if(D.estk){const def=stkOf({...edit,stk:'',name:$('#eName').value});edit.stk=D.estk===def?'':D.estk;drawEdit()}
   else if(D.ewho){edit.who=D.ewho==='none'?'':D.ewho;drawEdit()}
   else if(D.who!==undefined){set.who=D.who;saveSet();render()}
+  else if(D.pkid){const q=people[D.pkid];if(q){people[q.id]={...q,kid:!q.kid};persist();drawFam();render();toast(people[q.id].kid?`Kids mode on for ${q.name}: picture stickers and cheers`:`Kids mode off for ${q.name}`,null)}}
   else if(D.pav){const q=people[D.pav];if(q){people[q.id]={...q,av:AV[(AV.indexOf(q.av)+1)%AV.length]};persist();drawFam();render()}}
   else if(D.prm){const q=people[D.prm];if(q){const was=Object.values(tasks).filter(t=>t.who===q.id).map(t=>t.id);delete people[q.id];was.forEach(id=>tasks[id]={...tasks[id],who:''});if(set.who===q.id){set.who='';saveSet()}save();drawFam();toast(`${q.name} removed`,()=>{people[q.id]=q;was.forEach(id=>tasks[id]&&(tasks[id]={...tasks[id],who:q.id}));save();drawFam()})}}
   else if(D.ecad){Object.assign(edit,fromCad(D.ecad));$('#eN').value=edit.n;$('#eUnit').value=edit.unit;drawEdit()}
