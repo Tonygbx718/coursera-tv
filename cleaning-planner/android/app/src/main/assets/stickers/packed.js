@@ -1,0 +1,1 @@
+/* The phone app loads stickers as separate files. The desktop copy replaces this file with one that loads each style as a single bundle. */
