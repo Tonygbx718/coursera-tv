@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Moving your chores</title></head>
+<body style="background:#f2efe9">
+<script>
+/* Runs once after updating to 1.7: copies chores saved by older versions (stored under the
+   app's old file address) to the app so the new https address can pick them up. */
+var d = null, s = null;
+try { d = localStorage.getItem('cleaning-planner-v1'); s = localStorage.getItem('cleaning-planner-settings'); } catch (e) {}
+AndroidBridge.migrated(JSON.stringify({ d: d, s: s }));
+</script>
+</body></html>
