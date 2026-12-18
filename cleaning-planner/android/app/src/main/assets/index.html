@@ -501,6 +501,7 @@ details .gv{background:var(--card)}
 <div id="toast" role="status"><span id="toastT"></span><button id="toastU">Undo</button></div>
 
 <script src="guides.js"></script>
+<script src="stickers/packed.js" onerror="0"></script>
 <script>
 {
 /* ---------- settings you may want to change ---------- */
@@ -596,7 +597,11 @@ const ARTC=['dishes','sweep','mop','bathroom','bathtub','mirror'];
 const KIDS=['astronaut','rocket','planet','alien','robot','puppy','pilot','earth','moon','mars','galaxy','comet','star','happy-star','crown','castle','princess','unicorn-hug','unicorn','dragon','heart'];
 const CHEERS=['cheer-good','cheer-great','cheer-did'];
 const isArt=s=>typeof s==='string'&&s.startsWith('art:');
-const artSrc=s=>'stickers/'+String(s).replace(/^art:/,'').split('/').map(encodeURIComponent).join('/')+'.webp';
+/* where the host can't serve hundreds of files (the desktop copy), stickers/packed.js sets STK_PACKED and each style
+   arrives as one stickers/pack-<style>.js, loaded the first time one of its pictures is needed */
+const PACK=window.PACK||(window.PACK={});
+function needPack(st){if(PACK['@'+st])return;PACK['@'+st]=1;const sc=document.createElement('script');sc.src='stickers/pack-'+st+'.js';sc.onload=()=>{try{render()}catch(x){}};document.head.appendChild(sc)}
+const artSrc=s=>{const k=String(s).replace(/^art:/,'');if(PACK[k])return PACK[k];const m=window.STK_PACKED&&k.match(/^(\w+)\//);if(m&&!/^(cute|classic)$/.test(m[1])){needPack(m[1]);return ''}return 'stickers/'+k.split('/').map(encodeURIComponent).join('/')+'.webp'};
 const stkT=s=>isArt(s)?'':(s||'');
 const stkI=s=>isArt(s)?`<img class="stki" src="${artSrc(s)}" alt="">`:esc(s||'');
 const STKD={'load-dishwasher':'🍽️','unload-dishwasher':'🍽️','wipe-countertops':'🧽','clean-kitchen-sink':'🚰','clean-stovetop':'🍳','clean-microwave':'📦','wipe-dining-table':'🪑','put-away-groceries':'🛒','clean-toilet':'🚽','clean-bathtub':'🛁','clean-shower':'🚿','clean-bathroom-sink':'🧼','wipe-bathroom-counters':'🧴','replace-towels':'🧺','refill-toilet-paper':'🧻','make-bed':'🛏️','put-away-clothes':'👕','pick-up-toys':'🧸','organize-toys':'🧸','pick-up-clutter':'📦','organize-bookshelf':'📚','organize-shoes':'👟','clean-living-room':'🛋️','wipe-doorknobs':'🚪','take-out-recycling':'♻️','replace-trash-bags':'🗑️','collect-dirty-clothes':'🧺','wash-laundry':'🫧','dry-laundry':'🌀','fold-clothes':'👚','put-away-laundry':'🧺','match-socks':'🧦','feed-pets':'🦴','refill-water-bowls':'💧','walk-dog':'🐕','brush-pets':'🐈','clean-pet-area':'🐾','water-plants':'🪴','sweep-porch':'🧹','pick-up-outdoor-toys':'⚽',kitchen:'🍳',bathroom:'🛁',bedroom:'🛌',dishes:'🍽️',mirror:'🪞',trash:'🗑️',fridge:'🧊',windows:'🪟',vacuum:'🌀',sweep:'🧹',mop:'🪣',dust:'🪶',baseboards:'🧽',sheets:'🛏️',curtains:'🎐',filter:'🌬️',dryer:'👕',hvac:'❄️',mow:'🌱',rake:'🍂',edge:'✂️',bushes:'🌳',gutters:'🏠',snow:'☃️',faucets:'🚰',grill:'🍔',garden:'🌻'};
@@ -726,7 +731,7 @@ const SNW=[[/unload|empty.*dishwasher/,'unload-dishwasher'],[/dishwasher/,'load-
 for(const x of STYLES)if(!x.eg)x.eg='art:'+x.id+'/wash-dishes';
 const SPAL={emoji:[]};for(const x of STYLES)if(x.id!=='emoji')SPAL[x.id]=SNAMES.map(n=>'art:'+x.id+'/'+n);
 const styleId=v=>{v=LEGACY[v]||v;return STYLES.some(x=>x.id===v)?v:''};
-const styleOf=who=>{const p=who&&people[who];return (p&&styleId(p.style||(p.kid?'kid':'')))||styleId(set.style)||'kawaii'};
+const styleOf=who=>{const p=who&&people[who],st=(p&&styleId(p.style||(p.kid?'kid':'')))||styleId(set.style)||'kawaii';if(window.STK_PACKED&&st!=='emoji')needPack(st);return st};
 const artStyle=s=>!isArt(s)?'emoji':(String(s).slice(4).match(/^([\w-]+)\//)||[,'kid'])[1];
 const isKid=who=>!!(STYLES.find(x=>x.id===styleOf(who))||{}).kids;
 const snOf=t=>{if(t.ck&&SN[t.ck])return SN[t.ck];if(t.ck&&SNSET.has(t.ck))return t.ck;const n=String(t.name||'').toLowerCase();for(const [re,k] of SNW)if(re.test(n))return k;return 'wipe-countertops'};
