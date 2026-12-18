@@ -310,7 +310,7 @@ details .gv{background:var(--card)}
 .stpick button .stkr.artbg{width:46px;height:46px}
 .stkr .rib{position:absolute;left:50%;bottom:-14px;transform:translateX(-50%) rotate(-3deg);background:#fff;color:#1d2340;border-radius:10px;padding:5px 14px;font-size:17px;font-weight:800;white-space:nowrap;box-shadow:0 0 0 3px var(--c),0 6px 14px rgba(0,0,0,.2);max-width:70vw;overflow:hidden;text-overflow:ellipsis}
 .stkr.xl{position:relative}
-#fx .cheer{width:min(58vw,230px);height:auto;filter:drop-shadow(0 10px 18px rgba(0,0,0,.25));animation:cheer .6s .25s cubic-bezier(.3,1.6,.5,1) both}
+#fx .cheer{width:min(46vw,190px);height:auto;filter:drop-shadow(0 10px 18px rgba(0,0,0,.25));animation:cheer .6s .25s cubic-bezier(.3,1.6,.5,1) both}
 @keyframes cheer{from{transform:scale(.3) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
 #fx .bu img{width:34px;height:34px;object-fit:contain}
 .stki{height:1.15em;width:auto;vertical-align:-.22em}
@@ -479,7 +479,7 @@ details .gv{background:var(--card)}
   <h4>Sync phone and computer</h4>
   <div id="syncBox" class="syncbox"></div>
   <h4>Family</h4>
-  <p class="hint">Add the people who share the chores, then pick who does each chore when you edit it. Each person can tap their name at the top of the app to see just their chores and stickers. Tap an animal to change it. Pick a sticker style for each person. The <b>kids</b> styles (bright cartoon, space, princess, pixel and fantasy) add a cheer to every sticker.</p>
+  <p class="hint">Add the people who share the chores, then pick who does each chore when you edit it. Each person can tap their name at the top of the app to see just their chores and stickers. Tap an animal to change it. Pick a sticker style for each person. Every style except Simple pops up a cheer badge, like “Good Job!”, with each sticker.</p>
   <div class="subed" id="famList"></div>
   <div class="addrow"><input id="famIn" placeholder="Name, like Mia" maxlength="24" autocomplete="off" aria-label="New person’s name"><button type="button" class="btn ghost sm" id="famAdd">Add</button></div>
   <h4>Outlook and Google Calendar</h4>
@@ -596,6 +596,9 @@ const STK=['⭐','😊','➕','🌟','✨','💖','🎉','🌈','🫧','🌼','�
 const ARTC=['dishes','sweep','mop','bathroom','bathtub','mirror'];
 const KIDS=['astronaut','rocket','planet','alien','robot','puppy','pilot','earth','moon','mars','galaxy','comet','star','happy-star','crown','castle','princess','unicorn-hug','unicorn','dragon','heart'];
 const CHEERS=['cheer-good','cheer-great','cheer-did'];
+/* each style's cheer badges pop up beside the chore sticker; the last two are kept for finishing the whole day */
+const BADGES=['good-job','great-job','fantastic','awesome','winner','shine-bright','keep-it-up','you-rock','keep-going','amazing-work','proud-of-you','star-student','top-notch'],DAYBADGES=['mission-complete','goal-achieved'];
+const cheerFor=(who,day)=>{const st=styleOf(who);if(st==='emoji')return 'none';const l=day?DAYBADGES:BADGES;return 'art:'+st+'/badge-'+l[Math.floor(Math.random()*l.length)]};
 const isArt=s=>typeof s==='string'&&s.startsWith('art:');
 /* where the host can't serve hundreds of files (the desktop copy), stickers/packed.js sets STK_PACKED and each style
    arrives as one stickers/pack-<style>.js, loaded the first time one of its pictures is needed */
@@ -753,9 +756,8 @@ function maybeBonus(who){const T=tod(),k=bonusKey(T,who);if(prog[k]||dayLeft(who
 function complete(it){const now=new Date(),stk=stkOf(it.t);
   const e={id:uid(),task:it.t.id,name:it.t.name,at:now.toISOString(),day:ymd(now),occ:it.occ,date:it.date,stk,who:it.t.who||''},pp=pOf(it.t);
   log[e.id]=e;index();const bk=maybeBonus(it.t.who&&people[it.t.who]?it.t.who:'');save();
-  const kid=isKid(it.t.who);
-  celebrate(stk,it.t.cat,pp?`${pp.name} finished ${it.t.name}!`:`${it.t.name} done!`,it.t.name,kid?'':'none');try{B&&B.tap()}catch(x){}
-  if(bk)setTimeout(()=>celebrate(prog[bk].stk,'systems',pp?`${pp.name} finished every chore today! Achievement unlocked`:'Every chore done today! Achievement unlocked','',kid?CHEERS[2]:'none'),2500);
+  celebrate(stk,it.t.cat,pp?`${pp.name} finished ${it.t.name}!`:`${it.t.name} done!`,it.t.name,cheerFor(it.t.who));try{B&&B.tap()}catch(x){}
+  if(bk)setTimeout(()=>celebrate(prog[bk].stk,'systems',pp?`${pp.name} finished every chore today! Achievement unlocked`:'Every chore done today! Achievement unlocked','',cheerFor(it.t.who,1)),2500);
   const st=stkT(stk);toast(pp?`${st} Nice work, ${pp.name}! ${it.t.name} done`.trim():`${st} ${it.t.name} done at ${timeStr(e.at)}`.trim(),()=>{delete log[e.id];if(bk)delete prog[bk];save()})}
 function uncomplete(it){const hits=Object.values(log).filter(e=>e.task===it.t.id&&(e.occ===it.occ||(!e.occ&&(e.date||e.day)===it.date)));
   hits.forEach(e=>delete log[e.id]);{const bk=bonusKey(tod(),it.t.who&&people[it.t.who]?it.t.who:'');if(prog[bk]&&hits.some(e=>e.day===tod()))delete prog[bk]}save();if(hits.length)toast(`${it.t.name} unticked`,()=>{hits.forEach(e=>log[e.id]=e);save()})}
@@ -1041,7 +1043,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
   else if(D.wk){wk=plus(wk,+D.wk);rPlan()}
   else if(D.mo){view.setMonth(view.getMonth()+(+D.mo));rPlan()}
   else if(D.stm){stM=monthAdd(stM+'-01',+D.stm).slice(0,7);rStickers()}
-  else if(D.bon){const b=bonuses().find(x=>x.k===D.bon);if(b)celebrate(b.stk,'systems',`Achievement · ${fD(b.day,{weekday:'short',month:'short',day:'numeric'})}${people[b.who]?' · '+people[b.who].name:''}`,'',isKid(b.who)?CHEERS[2]:'none')}
+  else if(D.bon){const b=bonuses().find(x=>x.k===D.bon);if(b)celebrate(b.stk,'systems',`Achievement · ${fD(b.day,{weekday:'short',month:'short',day:'numeric'})}${people[b.who]?' · '+people[b.who].name:''}`,'',cheerFor(b.who,1))}
   else if(D.stk){const e=log[D.stk];if(e)toast(`${stkT(e.stk)} ${tasks[e.task]?.name||e.name} · ${fD(e.day,{weekday:'short',month:'short',day:'numeric'})}, ${timeStr(e.at)}`,null)}
   else if(D.rm){const e=log[D.rm];delete log[D.rm];save();toast('Sticker removed',()=>{log[e.id]=e;save()})}
   else if(D.hf!==undefined){hFilter=D.hf;rStickers()}
