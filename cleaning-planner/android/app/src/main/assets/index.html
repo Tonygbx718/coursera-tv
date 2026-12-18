@@ -752,6 +752,16 @@ function dayLeft(who){const T=tod();let n=0;for(const t of sorted()){if((t.who||
 function maybeBonus(who){const T=tod(),k=bonusKey(T,who);if(prog[k]||dayLeft(who))return null;
   const st=styleOf(who),list=st==='emoji'?ADULTWIN:BADGES.map(b=>'art:'+st+'/badge-'+b),have=new Set(bonuses().filter(b=>b.who===who&&b.day.slice(0,7)===T.slice(0,7)).map(b=>b.stk)),pool=list.filter(a=>!have.has(a));
   const stk=(pool.length?pool:list)[Math.floor(Math.random()*(pool.length||list.length))];prog[k]={stk,at:new Date().toISOString()};return k}
+/* a day that ended with some chores done but not all still earns that style's "All Done Today!" sticker.
+   Checked once a day; only days from when this version first ran, so old history isn't back-filled. */
+function settleDays(){const T=tod();if(settleDays.d===T)return;settleDays.d=T;
+  if(!set.partialFrom){set.partialFrom=T;saveSet();return}
+  const got={};for(const e of Object.values(log)){const d=e.day;if(!d||d>=T||d<set.partialFrom)continue;const w=e.who&&people[e.who]?e.who:'',k=bonusKey(d,w);if(prog[k])continue;(got[k]=got[k]||{d,w,n:0}).n++}
+  const ks=Object.keys(got);if(!ks.length)return;let last=null;
+  for(const k of ks){const {d,w}=got[k],st=styleOf(w);prog[k]={stk:st==='emoji'?'✅':'art:'+st+'/all-done',at:new Date().toISOString(),part:1};if(!last||d>last.d)last=got[k]}
+  persist();index();
+  const pp=people[last.w],day=fD(last.d,{weekday:'long'});
+  setTimeout(()=>{try{render();celebrate(prog[bonusKey(last.d,last.w)].stk,'systems',`${pp?pp.name+' did ':'You did '}${last.n} chore${last.n===1?'':'s'} on ${day}. Nice effort!`,'','none')}catch(x){}},700)}
 function complete(it){const now=new Date(),stk=stkOf(it.t);
   const e={id:uid(),task:it.t.id,name:it.t.name,at:now.toISOString(),day:ymd(now),occ:it.occ,date:it.date,stk,who:it.t.who||''},pp=pOf(it.t);
   log[e.id]=e;index();const bk=maybeBonus(it.t.who&&people[it.t.who]?it.t.who:'');save();
@@ -901,7 +911,7 @@ function rStickers(){const [y,m]=stM.split('-').map(Number),L=Object.values(log)
   h+=`<div class="book"><div class="top"><h2 class="script">${MON[m-1]}</h2><div class="nav2"><button data-stm="-1" aria-label="Previous month">${ic('l')}</button><span style="min-width:0">${y}</span><button data-stm="1" aria-label="Next month">${ic('r')}</button></div></div>
     <div class="cnt"><b>${mine.length}</b> sticker${mine.length===1?'':'s'} earned${bon.length?` · <b>${bon.length}</b> badge${bon.length===1?'':'s'}`:''}</div>
     <div class="sgrid">${mine.map(e=>`<button data-stk="${esc(e.id)}" aria-label="${esc(tasks[e.task]?.name||e.name)} sticker">${badge(e.stk||'⭐',stkCat(e),'g')}</button>`).join('')}${stM===T.slice(0,7)?'<button class="slot" aria-label="Your next sticker" data-act="today"></button>':''}</div>
-    <div class="bonus"><h3>Badges</h3><p>Finish every chore due in a day to earn a badge.</p>${bon.length?`<div class="sgrid">${bon.map(b=>`<button data-bon="${esc(b.k)}" aria-label="Badge, ${esc(fD(b.day))}">${badge(b.stk,'systems','g')}</button>`).join('')}</div>`:''}</div></div>`;
+    <div class="bonus"><h3>Badges</h3><p>Finish every chore due in a day to earn a badge. Get some done but not all, and the day still earns an “All Done Today!” sticker.</p>${bon.length?`<div class="sgrid">${bon.map(b=>`<button data-bon="${esc(b.k)}" aria-label="Badge, ${esc(fD(b.day))}">${badge(b.stk,'systems','g')}</button>`).join('')}</div>`:''}</div></div>`;
   h+=`<div class="stats"><div><b>${L.filter(e=>e.day===T&&visLog(e)).length}</b><small>today</small></div><div><b>${L.filter(e=>e.day>=weekStart(T)&&visLog(e)).length}</b><small>this week</small></div><div><b>${streak()}</b><small>day streak</small></div></div>`;
   const used=sorted().filter(t=>mine.some(e=>e.task===t.id));if(hFilter&&!used.some(t=>t.id===hFilter))hFilter='';
   h+=`<div class="sh2"><h2 class="plain">History</h2><small>${MON[m-1]}</small></div><div class="filt"><button data-hf="" class="${hFilter?'':'on'}">All</button>${used.map(t=>`<button data-hf="${esc(t.id)}" class="${hFilter===t.id?'on':''}">${esc(t.name)}</button>`).join('')}</div>`;
@@ -910,7 +920,7 @@ function rStickers(){const [y,m]=stM.split('-').map(Number),L=Object.values(log)
     :'<div class="empty">Finish a chore to earn your first sticker this month.</div>';
   $('#v-stickers').innerHTML=h}
 
-function render(){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+tab));
+function render(){try{settleDays()}catch(x){}document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+tab));
   document.querySelectorAll('#nav [data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
   ({day:rDay,plan:rPlan,chores:rChores,stickers:rStickers})[tab]()}
 
