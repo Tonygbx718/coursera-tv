@@ -1,6 +1,6 @@
 /* Offline support for the Cleaning Planner web app: serves the app from a cache and refreshes
    the cache in the background, so it opens without a connection. Sync data is not cached here. */
-const CACHE = 'cleaning-planner-v23';
+const CACHE = 'cleaning-planner-v24';
 const SHELL = ['index.html', 'guides.js', 'sync.js', 'desktop.js', 'cloud.js', 'firebase-config.js',
   'fonts/jakarta.woff2', 'fonts/caveat.woff2', 'lib/firebase-app-compat.js', 'lib/firebase-auth-compat.js',
   'lib/firebase-firestore-compat.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
