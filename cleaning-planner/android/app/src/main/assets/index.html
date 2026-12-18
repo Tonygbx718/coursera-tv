@@ -321,7 +321,7 @@ details .gv{background:var(--card)}
 .kidb{border-radius:99px;padding:6px 12px;font-size:13px;font-weight:700;background:var(--card);color:var(--mute);border:1.5px solid var(--line);white-space:nowrap}
 .kidb.on{background:var(--deep);color:var(--deepInk);border-color:var(--deep)}
 #famList select.pst{width:auto;flex:none;min-height:0;height:34px;margin:0;border-radius:99px;padding:0 26px 0 12px;font-size:14px;font-weight:700;background-color:var(--card);color:var(--ink);border:1.5px solid var(--line);background-position:right 8px center;background-size:12px}
-.stys button .stkr{width:38px;height:38px;margin-bottom:2px}.stys button .stkr i{font-size:20px}
+.stys button .stkr{width:46px;height:54px;margin-bottom:2px}.stys button{line-height:1.15;text-align:center}.stys small{display:block;font-size:10.5px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}.stys button .stkr i{font-size:20px}
 /* family */
 .whot{display:inline-flex;align-items:center;gap:3px;background:var(--soft);color:var(--ink);border-radius:99px;padding:0 8px 0 5px;font-weight:650;font-size:12px;line-height:20px}
 .mini .whot{padding:0 5px;margin-left:4px;vertical-align:1px}
@@ -472,14 +472,14 @@ details .gv{background:var(--card)}
   <button class="btn ghost wide" data-act="tour">How to use the app</button>
   <label>Theme<div class="themes" id="themes"></div></label>
   <label>Sticker style<div class="themes stys" id="stys"></div></label>
-  <p class="hint" style="margin-top:-6px">Used for chores with no name on them. Each family member can have their own style below.</p>
+  <p class="hint" style="margin-top:-6px">The household default, used for chores not assigned to anyone. Each family member can have their own style below.</p>
   <label class="switch"><span>Daily reminder</span><input type="checkbox" id="rOn"></label>
   <label>Reminder time<input type="time" id="rTime" value="08:00"></label>
   <p class="hint">Once a day at this time you get a notification listing chores that are due or overdue.</p>
   <h4>Sync phone and computer</h4>
   <div id="syncBox" class="syncbox"></div>
   <h4>Family</h4>
-  <p class="hint">Add the people who share the chores, then pick who does each chore when you edit it. Each person can tap their name at the top of the app to see just their chores and stickers. Tap an animal to change it. Pick a sticker style for each person. <b>Kids</b> get cartoon stickers with cheers and a character when the day is done.</p>
+  <p class="hint">Add the people who share the chores, then pick who does each chore when you edit it. Each person can tap their name at the top of the app to see just their chores and stickers. Tap an animal to change it. Pick a sticker style for each person. The <b>kids</b> styles (bright cartoon, space, princess, pixel and fantasy) add a cheer to every sticker.</p>
   <div class="subed" id="famList"></div>
   <div class="addrow"><input id="famIn" placeholder="Name, like Mia" maxlength="24" autocomplete="off" aria-label="New person’s name"><button type="button" class="btn ghost sm" id="famAdd">Add</button></div>
   <h4>Outlook and Google Calendar</h4>
@@ -508,7 +508,7 @@ const SHOP_TAG='';            // Amazon Associates tag, e.g. 'yourtag-20'. Empty
 const SHOP_URL='https://www.amazon.com/s?k=';
 
 /* ---------- catalog ---------- */
-const CATS=[{id:'rooms',name:'Rooms'},{id:'floors',name:'Floors'},{id:'laundry',name:'Linens'},{id:'systems',name:'Home systems'},{id:'yard',name:'Yard'},{id:'other',name:'Other'}];
+const CATS=[{id:'rooms',name:'Rooms'},{id:'floors',name:'Floors'},{id:'laundry',name:'Laundry & linens'},{id:'systems',name:'Home systems'},{id:'yard',name:'Yard'},{id:'other',name:'Pets & other'}];
 const CAD=[['d1','Daily'],['w1','Weekly'],['w2','Every 2 weeks'],['m1','Monthly'],['m2','Every 2 months'],['m3','Every 3 months'],['m6','Every 6 months'],['m12','Yearly']];
 const C=(k,name,cat,cad,on,hint,subs,mo)=>({k,name,cat,cad,on,hint,subs,mo:mo||[]});
 const RNG=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
@@ -518,7 +518,7 @@ const CATALOG=[
  C('bedroom','Bedrooms','rooms','w1',1,'Open a window while you work, and clear one surface at a time.',['Put clothes away','Make the bed','Dust surfaces','Wipe light switches and handles','Vacuum, including under the bed']),
  C('dishes','Dishes','rooms','d1',1,'Wash cleanest to dirtiest: glasses first, greasy pans last. Soak stuck-on pans while you do the rest.',['Scrape plates','Wash glasses and cutlery','Wash plates and bowls','Wash pots and pans','Dry and put away','Wipe the sink']),
  C('mirror','Clean mirrors','rooms','w1',1,'Spray the cloth, not the mirror, and wipe in a Z from top to bottom. Buff with a dry cloth.',[]),
- C('trash','Take out trash and recycling','rooms','w1',0,'Keep spare bags in the bottom of the can so a fresh one is always there.',['Empty all bins','Take bins to the curb','Put in fresh bags']),
+ C('trash','Take out trash','rooms','w1',0,'Keep spare bags in the bottom of the can so a fresh one is always there.',['Empty all bins','Take bins to the curb','Put in fresh bags']),
  C('fridge','Clean out the fridge','rooms','m1',0,'Do it the night before grocery day, when the fridge is emptiest.',['Throw out expired food','Wipe shelves and drawers','Wipe door seals']),
  C('windows','Wash windows','rooms','m3',0,'Pick a cloudy day: sun dries the cleaner before you can wipe it, leaving streaks.',['Dust frames and sills','Wash the glass','Wipe dry and buff']),
  C('vacuum','Vacuum','floors','w1',1,'Pull back slowly: that’s when the vacuum lifts the most dirt.',['Pick up small items','Edges and corners first','Vacuum in overlapping rows']),
@@ -539,7 +539,47 @@ const CATALOG=[
  C('snow','Shovel snow and salt walks','yard','w1',0,'Shovel early and often: light snow is far easier than packed snow. Salt after you shovel, not before.',['Clear walks and steps','Clear around the car','Spread salt or grit'],[12,1,2]),
  C('faucets','Winterize outdoor faucets','systems','m12',0,'Do it before the first hard frost so pipes can’t freeze and burst.',['Disconnect hoses','Shut off the indoor valve','Drain the faucet','Fit a faucet cover'],[10]),
  C('grill','Clean the grill','yard','m1',0,'Heat it for 15 minutes first; burnt-on food brushes off much more easily.',['Heat and brush the grates','Empty the grease tray','Wipe the outside'],RNG(5,9)),
- C('garden','Water and weed the garden','yard','w1',0,'Water early in the morning so less is lost to the sun and leaves dry by night.',['Pull weeds','Water at the roots','Check for pests'],RNG(5,9))
+ C('garden','Water and weed the garden','yard','w1',0,'Water early in the morning so less is lost to the sun and leaves dry by night.',['Pull weeds','Water at the roots','Check for pests'],RNG(5,9)),
+ C('load-dishwasher','Load the dishwasher','rooms','d1',0,'Big plates at the back, cups on top, cutlery handles down. Keep the spray arm free to spin.',['Scrape plates','Bottom rack: plates and pans','Top rack: cups and bowls','Add detergent and start']),
+ C('unload-dishwasher','Unload the dishwasher','rooms','d1',0,'Empty the bottom rack first so drips from the top don’t land on dry dishes.',[]),
+ C('wipe-countertops','Wipe countertops','rooms','d1',0,'Clear everything off first, then wipe in one direction toward the sink.',[]),
+ C('clean-kitchen-sink','Clean the kitchen sink','rooms','w1',0,'Sprinkle baking soda, scrub, rinse. Dry the faucet so it doesn’t spot.',['Empty and rinse','Scrub the basin and faucet','Clean the drain stopper','Dry the faucet']),
+ C('clean-stovetop','Clean the stovetop','rooms','w1',0,'Once it’s cool, lay a hot damp cloth over stuck-on spots for a few minutes before wiping.',['Remove grates and drip pans','Soak them in hot soapy water','Wipe the cooktop','Dry and replace']),
+ C('clean-microwave','Clean the microwave','rooms','w1',0,'Heat a bowl of water with lemon slices for 3 minutes. The steam loosens everything.',['Steam with lemon water','Wipe inside and the turntable','Wipe the door and buttons']),
+ C('wipe-dining-table','Wipe the dining table','rooms','d1',0,'Brush crumbs into your hand first, then wipe with a damp cloth and dry.',[]),
+ C('put-away-groceries','Put away groceries','rooms','w1',0,'Move older food to the front so it gets eaten first.',['Cold and frozen first','Older items to the front','Fold or store the bags']),
+ C('clean-toilet','Clean the toilet','rooms','w1',0,'Put cleaner under the rim and let it sit while you wipe the outside, top to bottom.',['Cleaner under the rim','Wipe tank, seat and base','Scrub the bowl','Flush']),
+ C('clean-bathtub','Clean the bathtub','rooms','w1',0,'Spray and leave it 10 minutes before scrubbing. The cleaner does most of the work.',['Spray and wait','Scrub','Rinse']),
+ C('clean-shower','Clean the shower','rooms','w1',0,'A quick squeegee after each shower keeps soap scum from building up.',['Spray walls and floor','Scrub grout and corners','Clean the shower head and glass','Rinse']),
+ C('clean-bathroom-sink','Clean the bathroom sink','rooms','w1',0,'Clean the faucet base with an old toothbrush.',['Clear the counter','Scrub the basin','Polish the faucet']),
+ C('wipe-bathroom-counters','Wipe bathroom counters','rooms','w1',0,'Move everything off, wipe, then put back only what gets used daily.',[]),
+ C('replace-towels','Put out fresh towels','rooms','w1',0,'Hang towels spread out so they dry fast and stay fresh.',[]),
+ C('refill-toilet-paper','Refill toilet paper','rooms','w1',0,'Keep a spare roll within reach of the toilet.',[]),
+ C('make-bed','Make the bed','rooms','d1',0,'Pull the sheets tight from the top, then the blanket, then pillows.',[]),
+ C('put-away-clothes','Put away clothes','rooms','d1',0,'Hang or fold right away so nothing piles on the chair.',[]),
+ C('pick-up-toys','Pick up toys','rooms','d1',0,'Set a 5-minute timer and make it a race.',[]),
+ C('organize-toys','Organize toys','rooms','m1',0,'One bin per kind of toy, with a picture label, makes cleanup easy for kids.',['Sort into bins','Set aside broken toys','Donate outgrown toys']),
+ C('pick-up-clutter','Pick up clutter','rooms','d1',0,'Carry a basket from room to room and drop things off where they belong.',[]),
+ C('organize-bookshelf','Organize the bookshelf','rooms','m3',0,'Dust each shelf while the books are off it.',['Take books off one shelf at a time','Dust the shelf','Put back by size or subject']),
+ C('organize-shoes','Organize shoes','rooms','m1',0,'Keep everyday pairs by the door and the rest in the closet.',[]),
+ C('clean-living-room','Clean the living room','rooms','w1',0,'Tidy first, then dust, then vacuum last.',['Pick up clutter','Fluff and straighten cushions','Dust surfaces','Vacuum']),
+ C('wipe-doorknobs','Wipe doorknobs and switches','rooms','w1',0,'Spray the cloth, not the switch, to keep liquid out of the wiring.',[]),
+ C('take-out-recycling','Take out recycling','rooms','w1',0,'Rinse containers and flatten boxes so more fits in the bin.',[]),
+ C('replace-trash-bags','Replace trash bags','rooms','w1',0,'Keep spare bags in the bottom of the can.',[]),
+ C('collect-dirty-clothes','Collect dirty clothes','laundry','w1',0,'A hamper in each bedroom makes this a 2-minute job.',[]),
+ C('wash-laundry','Wash laundry','laundry','w1',0,'Sort darks, lights and towels. Check pockets before washing.',['Sort by color','Check pockets','Add detergent and start']),
+ C('dry-laundry','Dry laundry','laundry','w1',0,'Shake each item out before it goes in the dryer to cut wrinkles. Clean the lint screen every load.',['Clean the lint screen','Shake out and load','Start the dryer']),
+ C('fold-clothes','Fold clothes','laundry','w1',0,'Fold straight from the dryer while warm and wrinkles stay away.',[]),
+ C('put-away-laundry','Put away laundry','laundry','w1',0,'Sort folded clothes into one pile per person first.',[]),
+ C('match-socks','Match socks','laundry','w1',0,'Keep a bag for lonely socks; their partners usually turn up.',[]),
+ C('feed-pets','Feed pets','other','d1',0,'Feed at the same times each day.',[]),
+ C('refill-water-bowls','Refill water bowls','other','d1',0,'Rinse the bowl each time, not just top it up.',[]),
+ C('walk-dog','Walk the dog','other','d1',0,'Take bags and water on longer walks.',[]),
+ C('brush-pets','Brush pets','other','w1',0,'Brush in the direction the fur grows, outside if you can.',[]),
+ C('clean-pet-area','Clean the pet area','other','w1',0,'Wash bedding and bowls in hot water.',['Wash bedding','Wash bowls','Clean the litter box or cage','Vacuum around it']),
+ C('water-plants','Water plants','yard','w1',0,'Water when the top inch of soil is dry, at the base, not the leaves.',[]),
+ C('sweep-porch','Sweep the porch','yard','w1',0,'Sweep away from the door, then shake out the mat.',[],RNG(3,11)),
+ C('pick-up-outdoor-toys','Pick up outdoor toys','yard','w1',0,'A bin by the door makes cleanup quick before mowing.',[],RNG(4,10))
 ];
 const SEAS=[['spring','Spring',[3,4,5]],['summer','Summer',[6,7,8]],['fall','Fall',[9,10,11]],['winter','Winter',[12,1,2]]];
 const MS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -559,10 +599,8 @@ const isArt=s=>typeof s==='string'&&s.startsWith('art:');
 const artSrc=s=>'stickers/'+String(s).replace(/^art:/,'').split('/').map(encodeURIComponent).join('/')+'.webp';
 const stkT=s=>isArt(s)?'':(s||'');
 const stkI=s=>isArt(s)?`<img class="stki" src="${artSrc(s)}" alt="">`:esc(s||'');
-const STKD={kitchen:'🍳',bathroom:'🛁',bedroom:'🛌',dishes:'🍽️',mirror:'🪞',trash:'🗑️',fridge:'🧊',windows:'🪟',vacuum:'🌀',sweep:'🧹',mop:'🪣',dust:'🪶',baseboards:'🧽',sheets:'🛏️',curtains:'🎐',filter:'🌬️',dryer:'👕',hvac:'❄️',mow:'🌱',rake:'🍂',edge:'✂️',bushes:'🌳',gutters:'🏠',snow:'☃️',faucets:'🚰',grill:'🍔',garden:'🌻'};
+const STKD={'load-dishwasher':'🍽️','unload-dishwasher':'🍽️','wipe-countertops':'🧽','clean-kitchen-sink':'🚰','clean-stovetop':'🍳','clean-microwave':'📦','wipe-dining-table':'🪑','put-away-groceries':'🛒','clean-toilet':'🚽','clean-bathtub':'🛁','clean-shower':'🚿','clean-bathroom-sink':'🧼','wipe-bathroom-counters':'🧴','replace-towels':'🧺','refill-toilet-paper':'🧻','make-bed':'🛏️','put-away-clothes':'👕','pick-up-toys':'🧸','organize-toys':'🧸','pick-up-clutter':'📦','organize-bookshelf':'📚','organize-shoes':'👟','clean-living-room':'🛋️','wipe-doorknobs':'🚪','take-out-recycling':'♻️','replace-trash-bags':'🗑️','collect-dirty-clothes':'🧺','wash-laundry':'🫧','dry-laundry':'🌀','fold-clothes':'👚','put-away-laundry':'🧺','match-socks':'🧦','feed-pets':'🦴','refill-water-bowls':'💧','walk-dog':'🐕','brush-pets':'🐈','clean-pet-area':'🐾','water-plants':'🪴','sweep-porch':'🧹','pick-up-outdoor-toys':'⚽',kitchen:'🍳',bathroom:'🛁',bedroom:'🛌',dishes:'🍽️',mirror:'🪞',trash:'🗑️',fridge:'🧊',windows:'🪟',vacuum:'🌀',sweep:'🧹',mop:'🪣',dust:'🪶',baseboards:'🧽',sheets:'🛏️',curtains:'🎐',filter:'🌬️',dryer:'👕',hvac:'❄️',mow:'🌱',rake:'🍂',edge:'✂️',bushes:'🌳',gutters:'🏠',snow:'☃️',faucets:'🚰',grill:'🍔',garden:'🌻'};
 /* kids mode: chores for a family member marked as a kid earn picture stickers */
-const KIDA={dishes:'art:dishes',sweep:'art:sweep',mop:'art:mop',bathroom:'art:bathroom',mirror:'art:mirror'};
-const KIDW=[[/dish/,'art:dishes'],[/mirror/,'art:mirror'],[/\bmop/,'art:mop'],[/sweep/,'art:sweep'],[/tub/,'art:bathtub'],[/bathroom/,'art:bathroom']];
 const STKW=[[/dish/,'🍽️'],[/mirror/,'🪞'],[/\bmop/,'🪣'],[/sweep/,'🧹'],[/laund|wash clothes|fold/,'🧺'],[/trash|garbage|bin|recycl/,'🗑️'],[/plant|water/,'🪴'],[/dog|puppy/,'🐶'],[/cat\b|litter/,'🐱'],[/fish|aquarium|tank/,'🐠'],[/car\b|car |vehicle/,'🚗'],[/toy/,'🧸'],[/homework|book|read/,'📚'],[/fridge|freezer/,'🧊'],[/window/,'🪟'],[/grill|bbq/,'🍔'],[/garden|weed/,'🌻'],[/snow|ice/,'☃️'],[/pool/,'🏊'],[/bed\b|make.*bed/,'🛏️'],[/cook|meal|dinner/,'🍲'],[/shop|grocer/,'🛒'],[/mail/,'📬'],[/sink|tub|bath|shower|toilet/,'🛁'],[/floor/,'🧽']];
 const STKG={mop:'🪣',sweep:'🧹',vacuum:'🌀',dust:'🪶',mirror:'🪞',dishes:'🍽️',kitchen:'🍳',bathroom:'🛁',bedroom:'🛌',sheets:'🛏️',curtains:'🎐',filter:'🌬️',dryer:'👕',hvac:'❄️',mow:'🌱',rake:'🍂',edge:'✂️',bushes:'🌳'};
 const STKPAL=['🍳','🍽️','🛁','🚽','🪞','🛌','🛏️','🧸','🧹','🪣','🌀','🪶','🧽','🧴','🧺','👕','🎐','🪟','🌬️','❄️','🔥','🗑️','🧊','🪴','🌱','🍂','🌳','✂️','🌻','☃️','🚰','🍔','🐶','🐱','🐠','🚗','📚','🛒','📬','⭐']
@@ -655,26 +693,47 @@ function itemsOn(s){const T=tod(),out=[],seen=new Set();
 function rangeMap(from,to){const m={};for(const t of mineT())for(const it of series(t,from,to))(m[it.date]=m[it.date]||[]).push(it);return m}
 
 /* ---------- actions ---------- */
-/* sticker styles: kid (cartoon), cute (chibi), classic (hand-drawn), emoji. Each person picks one; set.style is the default */
-const STYLES=[{id:'cute',name:'Cute',eg:'art:cute/spray'},{id:'classic',name:'Classic',eg:'art:classic/spray2'},{id:'emoji',name:'Simple',eg:'🧽'},{id:'kid',name:'Kids',eg:'art:dishes'}];
-const SA={kid:KIDA,
-  cute:{kitchen:'sponge',bathroom:'toilet',bedroom:'cabinet',dishes:'dishsoap',mirror:'spray',trash:'trash',fridge:'wipes',windows:'squeegee',vacuum:'vacuum',sweep:'broom',mop:'mop',dust:'duster',baseboards:'scrubber',sheets:'towels',curtains:'rack',filter:'mask',dryer:'lintroller',hvac:'humidifier',garden:'gloves'},
-  classic:{kitchen:'spraysponge',bathroom:'spray2',bedroom:'basketphoto',dishes:'detergent',mirror:'spray',trash:'trash',fridge:'scrubset',windows:'squeegee',vacuum:'vacuum',sweep:'broomset',mop:'mop',dust:'dustpan',baseboards:'brush',sheets:'towels',curtains:'line',filter:'clock',dryer:'washer',hvac:'clock',garden:'gloves'}};
-for(const st of ['cute','classic'])for(const k in SA[st])SA[st][k]='art:'+st+'/'+SA[st][k];
-const SW={kid:KIDW,
-  cute:[[/dish/,'dishsoap'],[/toilet paper/,'toiletpaper'],[/toilet/,'toilet'],[/laund|wash clothes/,'detergent'],[/fold|towel|linen/,'towels'],[/iron/,'ironing'],[/shoe/,'shoerack'],[/hand|soap/,'handsoap'],[/trash|garbage|bin/,'trashbag'],[/carpet|rug/,'carpet'],[/robot/,'robot'],[/vacuum/,'vacuum'],[/sweep/,'broom'],[/\bmop/,'mop'],[/dust/,'duster'],[/window|glass/,'squeegee'],[/mirror|spray|wipe/,'spray'],[/scrub|tub|shower|sink/,'scrubber'],[/closet|cabinet|pantry/,'cabinet'],[/garden|weed|plant/,'gloves']].map(([r,a])=>[r,'art:cute/'+a]),
-  classic:[[/dish/,'detergent'],[/laund|wash clothes|dryer/,'washer'],[/fold|towel|linen/,'towels'],[/hang|line dry/,'line'],[/trash|garbage|bin/,'trash'],[/vacuum|carpet|rug/,'vacuum'],[/sweep/,'broomset'],[/\bmop/,'mop'],[/dust/,'dustpan'],[/window|glass/,'squeegee'],[/mirror|spray|wipe/,'spray'],[/scrub|tub|shower|sink|toilet/,'scrubset'],[/garden|weed|plant/,'gloves'],[/list|plan/,'checklist']].map(([r,a])=>[r,'art:classic/'+a])};
-const SPAL={kid:[...ARTC,...KIDS].map(a=>'art:'+a),
-  cute:['spray','bucket','superclean','dishsoap','sponge','dustpan','mop','trash','broom','tissue','handsoap','toiletbrush','vacuum','toilet','wipes','duster','robot','caddy','towels','sparklesponge','scrubber','squeegee','trashbag','lintroller','detergent','humidifier','ironing','gloves','brush','toiletpaper','mask','shoerack','carpet','cabinet','rack'].map(a=>'art:cute/'+a),
-  classic:['basketphoto','vacuum','mop','spraysponge','scrubset','washer','gloves','squeegee','dustpan','line','spray','trash','towels','spray2','detergent','basket','brush','checklist','broomset','clock'].map(a=>'art:classic/'+a),emoji:[]};
-const ACH={cute:['bucket','superclean','caddy','robot','sparklesponge','carpet','toiletpaper'].map(a=>'art:cute/'+a),classic:['checklist','basket','basketphoto'].map(a=>'art:classic/'+a)};
-const styleOf=who=>{const p=who&&people[who];const v=p?(p.style||(p.kid?'kid':'')):'';return STYLES.some(x=>x.id===v)?v:(STYLES.some(x=>x.id===set.style)?set.style:'cute')};
-const artStyle=s=>!isArt(s)?'emoji':/^art:cute\//.test(s)?'cute':/^art:classic\//.test(s)?'classic':'kid';
-const isKid=who=>styleOf(who)==='kid';
+/* sticker styles: nine illustrated sets (stickers/<set>/<chore>.webp, same 67 chores + all-done in each) and Simple emoji.
+   Each person picks one; set.style is the household default. Kids' sets also get the cheer pop-up. */
+const STYLES=[{id:'kawaii',name:'Kawaii'},{id:'watercolor',name:'Watercolor'},{id:'pastel',name:'Pastel'},{id:'pinkblack',name:'Pink & black'},
+  {id:'cartoon',name:'Bright cartoon',kids:1},{id:'space',name:'Space',kids:1},{id:'princess',name:'Princess',kids:1},{id:'pixel',name:'Pixel',kids:1},{id:'fantasy',name:'Fantasy',kids:1},
+  {id:'emoji',name:'Simple',eg:'🧽'}];
+const LEGACY={kid:'cartoon',cute:'kawaii',classic:'watercolor'};
+const SNAMES=['clean-kitchen','wash-dishes','load-dishwasher','unload-dishwasher','wipe-countertops','clean-kitchen-sink','clean-stovetop','clean-microwave','wipe-dining-table','put-away-groceries','clean-fridge',
+  'clean-bathroom','clean-toilet','clean-bathtub','clean-shower','clean-bathroom-sink','clean-mirror','wipe-bathroom-counters','replace-towels','refill-toilet-paper',
+  'clean-bedroom','make-bed','change-bedsheets','change-curtains','put-away-clothes','pick-up-toys','organize-toys','pick-up-clutter','organize-bookshelf','organize-shoes','clean-living-room',
+  'collect-dirty-clothes','wash-laundry','dry-laundry','fold-clothes','put-away-laundry','match-socks','sweep-floors','mop-floors','vacuum-floors','dust-furniture','wipe-baseboards',
+  'wipe-doorknobs','clean-windows','take-out-trash','take-out-recycling','replace-trash-bags','feed-pets','refill-water-bowls','walk-dog','brush-pets','clean-pet-area',
+  'air-filters','dryer-vent','hvac','winterize-faucets','mowing','edge-trimming','trim-bushes','rake-leaves','pull-weeds','water-plants','clean-gutters',
+  'shovel-snow','clean-grill','sweep-porch','pick-up-outdoor-toys'];
+const SNSET=new Set(SNAMES);
+/* the original catalog keys, and how-to guide ids, to sticker names */
+const SN={kitchen:'clean-kitchen',bathroom:'clean-bathroom',bedroom:'clean-bedroom',dishes:'wash-dishes',mirror:'clean-mirror',trash:'take-out-trash',fridge:'clean-fridge',windows:'clean-windows',
+  vacuum:'vacuum-floors',sweep:'sweep-floors',mop:'mop-floors',dust:'dust-furniture',baseboards:'wipe-baseboards',sheets:'change-bedsheets',curtains:'change-curtains',
+  filter:'air-filters',dryer:'dryer-vent',hvac:'hvac',faucets:'winterize-faucets',mow:'mowing',rake:'rake-leaves',edge:'edge-trimming',bushes:'trim-bushes',gutters:'clean-gutters',snow:'shovel-snow',grill:'clean-grill',garden:'pull-weeds'};
+/* chores people make themselves: first keyword match wins */
+const SNW=[[/unload|empty.*dishwasher/,'unload-dishwasher'],[/dishwasher/,'load-dishwasher'],[/dish/,'wash-dishes'],[/counter/,'wipe-countertops'],[/stove|oven|cooktop/,'clean-stovetop'],[/microwave/,'clean-microwave'],
+  [/grocer/,'put-away-groceries'],[/fridge|freezer/,'clean-fridge'],[/toilet paper|tp\b/,'refill-toilet-paper'],[/toilet/,'clean-toilet'],[/tub/,'clean-bathtub'],[/shower/,'clean-shower'],
+  [/bathroom sink/,'clean-bathroom-sink'],[/sink/,'clean-kitchen-sink'],[/mirror/,'clean-mirror'],[/towel/,'replace-towels'],[/bathroom/,'clean-bathroom'],[/kitchen/,'clean-kitchen'],[/table/,'wipe-dining-table'],
+  [/make.*bed/,'make-bed'],[/sheet|bedding/,'change-bedsheets'],[/curtain|blind/,'change-curtains'],[/sock/,'match-socks'],[/fold/,'fold-clothes'],[/dirty clothes|hamper/,'collect-dirty-clothes'],
+  [/put away laundry/,'put-away-laundry'],[/dryer vent|lint/,'dryer-vent'],[/dry/,'dry-laundry'],[/laund|wash clothes/,'wash-laundry'],[/clothes|closet|dresser/,'put-away-clothes'],
+  [/outdoor toy|yard toy/,'pick-up-outdoor-toys'],[/organi[sz]e.*toy/,'organize-toys'],[/toy/,'pick-up-toys'],[/clutter|tidy|declutter/,'pick-up-clutter'],[/book/,'organize-bookshelf'],[/shoe/,'organize-shoes'],
+  [/living|family room|lounge/,'clean-living-room'],[/bedroom|room/,'clean-bedroom'],[/porch|patio|deck/,'sweep-porch'],[/sweep/,'sweep-floors'],[/\bmop/,'mop-floors'],[/vacuum|carpet|rug/,'vacuum-floors'],
+  [/dust/,'dust-furniture'],[/baseboard/,'wipe-baseboards'],[/door ?knob|handle|switch/,'wipe-doorknobs'],[/window|glass/,'clean-windows'],[/recycl/,'take-out-recycling'],[/trash bag|bin liner/,'replace-trash-bags'],
+  [/trash|garbage|bin/,'take-out-trash'],[/water bowl/,'refill-water-bowls'],[/feed|pet food/,'feed-pets'],[/walk|dog/,'walk-dog'],[/groom|brush.*(pet|dog|cat)/,'brush-pets'],[/litter|pet|cat\b|cage|aquarium|fish/,'clean-pet-area'],
+  [/filter/,'air-filters'],[/hvac|furnace|\bac\b|air con/,'hvac'],[/faucet|spigot|winteri/,'winterize-faucets'],[/mow|lawn|grass/,'mowing'],[/edg/,'edge-trimming'],[/bush|hedge|shrub|prun/,'trim-bushes'],
+  [/rake|leaves/,'rake-leaves'],[/weed|garden/,'pull-weeds'],[/water|plant/,'water-plants'],[/gutter/,'clean-gutters'],[/snow|salt|ice\b/,'shovel-snow'],[/grill|bbq/,'clean-grill'],[/floor/,'mop-floors'],[/wipe|clean/,'wipe-countertops']];
+for(const x of STYLES)if(!x.eg)x.eg='art:'+x.id+'/wash-dishes';
+const SPAL={emoji:[]};for(const x of STYLES)if(x.id!=='emoji')SPAL[x.id]=SNAMES.map(n=>'art:'+x.id+'/'+n);
+const styleId=v=>{v=LEGACY[v]||v;return STYLES.some(x=>x.id===v)?v:''};
+const styleOf=who=>{const p=who&&people[who];return (p&&styleId(p.style||(p.kid?'kid':'')))||styleId(set.style)||'kawaii'};
+const artStyle=s=>!isArt(s)?'emoji':(String(s).slice(4).match(/^([\w-]+)\//)||[,'kid'])[1];
+const isKid=who=>!!(STYLES.find(x=>x.id===styleOf(who))||{}).kids;
+const snOf=t=>{if(t.ck&&SN[t.ck])return SN[t.ck];if(t.ck&&SNSET.has(t.ck))return t.ck;const n=String(t.name||'').toLowerCase();for(const [re,k] of SNW)if(re.test(n))return k;return 'wipe-countertops'};
 const ADULTWIN=['🏆','🥇','🏅','🎖️','👑','💎','🌟'];
 function stkOf(t){const st=styleOf(t.who),n=String(t.name||'').toLowerCase(),g=window.guideFor?window.guideFor(t):'';
   if(t.stk&&(!isArt(t.stk)||artStyle(t.stk)===st))return t.stk;
-  if(SA[st]){const A=SA[st];if(t.ck&&A[t.ck])return A[t.ck];for(const [re,e] of SW[st])if(re.test(n))return e;if(A[g])return A[g]}
+  if(st!=='emoji')return 'art:'+st+'/'+snOf(t);
   if(t.ck&&STKD[t.ck])return STKD[t.ck];for(const [re,e] of STKW)if(re.test(n))return e;return STKG[g]||'⭐'}
 const stkCat=e=>cid((tasks[e.task]&&tasks[e.task].cat)||'other');
 const badge=(e,cat,cls,name)=>isArt(e)&&cls==='g'?`<span class="stkr artbg" style="background-image:url('${artSrc(e)}')"></span>`:isArt(e)?`<span class="stkr art${cls?' '+cls:''}"><img src="${artSrc(e)}" alt="" draggable="false"></span>`
@@ -684,7 +743,7 @@ const bonusKey=(day,who)=>'★'+day+'|'+(who||'');
 const bonuses=()=>Object.entries(prog).filter(([k,v])=>k[0]==='★'&&v&&(v.stk||v.art)).map(([k,v])=>({k,day:k.slice(1,11),who:k.slice(12),...v,stk:v.stk||'art:'+v.art}));
 function dayLeft(who){const T=tod();let n=0;for(const t of sorted()){if((t.who||'')!==who)continue;const o=overdue(t);if(o&&!doneE(o))n++;for(const x of series(t,T,T))if(!doneE(x)&&!(o&&o.occ===x.occ))n++}return n}
 function maybeBonus(who){const T=tod(),k=bonusKey(T,who);if(prog[k]||dayLeft(who))return null;
-  const st=styleOf(who),list=st==='kid'?KIDS.map(a=>'art:'+a):ACH[st]||ADULTWIN,have=new Set(bonuses().filter(b=>b.who===who&&b.day.slice(0,7)===T.slice(0,7)).map(b=>b.stk)),pool=list.filter(a=>!have.has(a));
+  const st=styleOf(who),list=st==='emoji'?ADULTWIN:['art:'+st+'/all-done'],have=new Set(bonuses().filter(b=>b.who===who&&b.day.slice(0,7)===T.slice(0,7)).map(b=>b.stk)),pool=list.filter(a=>!have.has(a));
   const stk=(pool.length?pool:list)[Math.floor(Math.random()*(pool.length||list.length))];prog[k]={stk,at:new Date().toISOString()};return k}
 function complete(it){const now=new Date(),stk=stkOf(it.t);
   const e={id:uid(),task:it.t.id,name:it.t.name,at:now.toISOString(),day:ymd(now),occ:it.occ,date:it.date,stk,who:it.t.who||''},pp=pOf(it.t);
@@ -836,7 +895,7 @@ function rStickers(){const [y,m]=stM.split('-').map(Number),L=Object.values(log)
   h+=`<div class="book"><div class="top"><h2 class="script">${MON[m-1]}</h2><div class="nav2"><button data-stm="-1" aria-label="Previous month">${ic('l')}</button><span style="min-width:0">${y}</span><button data-stm="1" aria-label="Next month">${ic('r')}</button></div></div>
     <div class="cnt"><b>${mine.length}</b> sticker${mine.length===1?'':'s'} earned${bon.length?` · <b>${bon.length}</b> achievement${bon.length===1?'':'s'}`:''}</div>
     <div class="sgrid">${mine.map(e=>`<button data-stk="${esc(e.id)}" aria-label="${esc(tasks[e.task]?.name||e.name)} sticker">${badge(e.stk||'⭐',stkCat(e),'g')}</button>`).join('')}${stM===T.slice(0,7)?'<button class="slot" aria-label="Your next sticker" data-act="today"></button>':''}</div>
-    <div class="bonus"><h3>Achievements</h3><p>Finish every chore due in a day to unlock one surprise achievement sticker.</p>${bon.length?`<div class="sgrid">${bon.map(b=>`<button data-bon="${esc(b.k)}" aria-label="Achievement, ${esc(fD(b.day))}">${badge(b.stk,'systems','g')}</button>`).join('')}</div>`:''}</div></div>`;
+    <div class="bonus"><h3>Achievements</h3><p>Finish every chore due in a day to earn the “All Done Today!” sticker.</p>${bon.length?`<div class="sgrid">${bon.map(b=>`<button data-bon="${esc(b.k)}" aria-label="Achievement, ${esc(fD(b.day))}">${badge(b.stk,'systems','g')}</button>`).join('')}</div>`:''}</div></div>`;
   h+=`<div class="stats"><div><b>${L.filter(e=>e.day===T&&visLog(e)).length}</b><small>today</small></div><div><b>${L.filter(e=>e.day>=weekStart(T)&&visLog(e)).length}</b><small>this week</small></div><div><b>${streak()}</b><small>day streak</small></div></div>`;
   const used=sorted().filter(t=>mine.some(e=>e.task===t.id));if(hFilter&&!used.some(t=>t.id===hFilter))hFilter='';
   h+=`<div class="sh2"><h2 class="plain">History</h2><small>${MON[m-1]}</small></div><div class="filt"><button data-hf="" class="${hFilter?'':'on'}">All</button>${used.map(t=>`<button data-hf="${esc(t.id)}" class="${hFilter===t.id?'on':''}">${esc(t.name)}</button>`).join('')}</div>`;
@@ -924,7 +983,7 @@ function tourSlides(){const okI=`<i>${ic('ok')}</i>`,row=(n,c,meta,sub,done)=>`<
    a:`<div class="crow" style="${cv('systems')}"><span class="ck on">${okI}</span><span class="tx">Change air filters</span><span class="pills"><span>Every 3 months ★</span></span></div><div class="crow" style="${cv('rooms')}"><span class="ck on">${okI}</span><span class="tx">Bathrooms</span><span class="pills"><span>Weekly ★</span></span></div><div class="crow" style="${cv('yard')}"><span class="ck">${okI}</span><span class="tx">Mowing</span><span class="pills"><span>Weekly ★</span></span></div>`},
   {t:'2. Check things off today',d:'The <b>Today</b> tab is your checklist. Tap the circle when a chore is done; the date and time are saved for you. If you share chores with family, tap your name at the top to see just yours. Chores with steps show a counter like <b>2/8</b>. Open it to tick each step, and the chore completes when every step is done.',
    a:`<div class="tl" style="padding-left:40px"><div class="it done" style="${cv('rooms')}"><span class="ck" style="left:-44px;top:8px"><i style="background:var(--c)">${ic('ok')}</i></span>${row('Kitchen','rooms','Done today ⭐','')}</div><div class="it" style="${cv('rooms')}"><span class="ck" style="left:-44px;top:8px">${okI}</span>${row('Bathrooms','rooms','Due today','2/8')}</div></div>`},
-  {t:'3. Earn stickers',d:'Every chore has its own sticker: 🍽️ for dishes, 🌱 for mowing, 🍂 for raking. Finish a chore and its sticker pops onto the screen with confetti. Finish every chore for the day to unlock an achievement sticker. Pick a sticker style in Settings: Cute, Classic, Simple or Kids. Open the <b>Stickers</b> tab (the star) to see this month’s sticker book and your full history.',
+  {t:'3. Earn stickers',d:'Every chore has its own sticker, from washing dishes to mowing. Finish a chore and its sticker pops onto the screen with confetti. Finish every chore for the day to earn the “All Done Today!” sticker. Pick from 9 sticker styles in Settings, each person their own. Open the <b>Stickers</b> tab (the star) to see this month’s sticker book and your full history.',
    a:`<div class="big"><span class="wob">${badge('🌱','yard','xl')}</span></div><div class="sgrid" style="grid-template-columns:repeat(6,minmax(0,1fr))">${[['🍽️','rooms'],['🛁','rooms'],['🧹','floors'],['🛏️','laundry'],['🌬️','systems'],['🍂','yard']].map(([e,c])=>`<button tabindex="-1">${badge(e,c,'g')}</button>`).join('')}</div>`},
   {t:'4. See the week or month',d:'The <b>calendar</b> tab switches between <b>Week</b> and <b>Month</b>. Tap any chore to open it: there you can <b>move</b> one date, <b>skip</b> it, or choose <b>Change the whole schedule</b>.',
    a:`<div class="pills"><span>Week</span><span class="on">Month</span></div><div class="grid7">${Array.from({length:14},(_,i)=>`<span class="dy${i===8?' sel':''}${[1,3,4,8,10,12].includes(i)?' has':''}"><span>${i+10}</span><u>${[1,4,8,12].includes(i)?`<i style="${cv('rooms')}"></i><i style="${cv('yard')}"></i>`:''}</u></span>`).join('')}</div><div class="pills"><span>Move</span><span>Skip this one</span></div>`},
@@ -956,8 +1015,8 @@ function applyTheme(){document.documentElement.dataset.th=set.theme;
 function addPerson(name){name=String(name||'').trim().slice(0,24);if(!name)return null;
   const ex=plist().find(p=>p.name.toLowerCase()===name.toLowerCase());if(ex)return ex;
   const used=new Set(plist().map(p=>p.av)),id=uid(),p={id,name,av:AV.find(a=>!used.has(a))||AV[plist().length%AV.length]};people[id]=p;persist();return p}
-function drawFam(){$('#famList').innerHTML=plist().length?plist().map(p=>`<div><button type="button" class="avb" data-pav="${esc(p.id)}" aria-label="Change ${esc(p.name)}’s animal">${esc(p.av)}</button><span>${esc(p.name)}<small> · ${Object.values(tasks).filter(t=>t.who===p.id).length} chores</small></span><select class="pst" data-pst="${esc(p.id)}" aria-label="Sticker style for ${esc(p.name)}">${STYLES.map(x=>`<option value="${x.id}"${styleOf(p.id)===x.id?' selected':''}>${x.name}</option>`).join('')}</select><button type="button" class="x" data-prm="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">${ic('x')}</button></div>`).join(''):'<p class="hint">No one added yet.</p>'}
-function drawStyles(){$('#stys').innerHTML=STYLES.map(x=>`<button type="button" data-sty="${x.id}" class="${(set.style||'cute')===x.id?'on':''}">${badge(x.eg,'rooms','g')}${x.name}</button>`).join('')}
+function drawFam(){$('#famList').innerHTML=plist().length?plist().map(p=>`<div><button type="button" class="avb" data-pav="${esc(p.id)}" aria-label="Change ${esc(p.name)}’s animal">${esc(p.av)}</button><span>${esc(p.name)}<small> · ${Object.values(tasks).filter(t=>t.who===p.id).length} chores</small></span><select class="pst" data-pst="${esc(p.id)}" aria-label="Sticker style for ${esc(p.name)}">${STYLES.map(x=>`<option value="${x.id}"${styleOf(p.id)===x.id?' selected':''}>${x.name}${x.kids?' (kids)':''}</option>`).join('')}</select><button type="button" class="x" data-prm="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">${ic('x')}</button></div>`).join(''):'<p class="hint">No one added yet.</p>'}
+function drawStyles(){$('#stys').innerHTML=STYLES.map(x=>`<button type="button" data-sty="${x.id}" class="${(styleId(set.style)||'kawaii')===x.id?'on':''}">${badge(x.eg,'rooms','g')}${x.name}${x.kids?'<small>Kids</small>':''}</button>`).join('')}
 function openSettings(){drawFam();drawStyles();$('#rOn').checked=!!set.on;$('#rTime').value=set.time;$('#impTx').value='';$('#calList').innerHTML='';syncCalBtn();
   $('#themes').innerHTML=THEMES.map(t=>`<button type="button" data-theme="${t.id}" class="${set.theme===t.id?'on':''}"><i style="background:linear-gradient(135deg,${t.bg} 50%,${t.sw} 50%);box-shadow:0 0 0 1px rgba(0,0,0,.08)"></i>${t.name}</button>`).join('');
   $('#dSet').showModal()}
